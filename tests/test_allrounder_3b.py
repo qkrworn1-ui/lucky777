@@ -25,7 +25,7 @@ class TestAllRounder3BUpgrade(unittest.TestCase):
         with open(modal_path, encoding='utf-8') as f:
             modal_js = f.read()
 
-        self.assertIn("ALGO_REVISION_3B = 'v2026.11_3b_17wheel_core7_v9'", gen_js)
+        self.assertIn("ALGO_REVISION_3B = 'v2026.11_3b_17wheel_core7_v10'", gen_js)
         self.assertIn("computeAllRounder3BPortfolio", gen_js)
         self.assertIn("isRound1251UpgradePending", gen_js)
         self.assertIn("roundForSeed >= 1251", gen_js)
@@ -93,8 +93,8 @@ class TestAllRounder3BUpgrade(unittest.TestCase):
 
                 const g1250 = window.isRound1251UpgradePending({ algoRevision: 'v2026.10_3stage' }, 1250, 'master');
                 const g1251Old = window.isRound1251UpgradePending({ algoRevision: 'v2026.10_3stage' }, 1251, 'master');
-                const g1251Prev3B = window.isRound1251UpgradePending({ algoRevision: 'v2026.11_3b_17wheel_core7_v8' }, 1251, 'master');
-                const g1251New = window.isRound1251UpgradePending({ algoRevision: 'v2026.11_3b_17wheel_core7_v9' }, 1251, 'master');
+                const g1251Prev3B = window.isRound1251UpgradePending({ algoRevision: 'v2026.11_3b_17wheel_core7_v9' }, 1251, 'master');
+                const g1251New = window.isRound1251UpgradePending({ algoRevision: 'v2026.11_3b_17wheel_core7_v10' }, 1251, 'master');
 
                 const p2Null = window.generateExtraAddonPack(2, 1251, 'master');
                 const p3Null = window.generateExtraAddonPack(3, 1251, 'master');
@@ -112,8 +112,8 @@ class TestAllRounder3BUpgrade(unittest.TestCase):
                 const top7Sorted = coreSummary ? coreSummary.topAnchors.map(x => x.n).sort((a,b) => a-b) : [];
                 const top7Set = new Set(top7Sorted);
                 const direct3Valid = top7Sorted.length === 7 &&
-                    [0, 1, 2].every(i => v4_1251[i].numbers.every(x => top7Set.has(x))) &&
-                    new Set([0, 1, 2].map(i => [...v4_1251[i].numbers].sort((a,b) => a-b).join(','))).size === 3;
+                    [0, 1, 2, 3, 4, 5, 6].every(i => v4_1251[i].numbers.every(x => top7Set.has(x))) &&
+                    new Set([0, 1, 2, 3, 4, 5, 6].map(i => [...v4_1251[i].numbers].sort((a,b) => a-b).join(','))).size === 7;
                 const slot0Sorted = [...v4_1251[0].numbers].sort((a,b) => a-b);
                 const top6DirectIncluded = direct3Valid;
                 const rank1OnTop6 = all30.some(c => JSON.stringify([...c.numbers].sort((a,b) => a-b)) === JSON.stringify(slot0Sorted));
@@ -181,7 +181,7 @@ class TestAllRounder3BUpgrade(unittest.TestCase):
                         return wKeys.length === 8 &&
                                window.state.HEDGE8_EXPERT_WEIGHTS.overdue <= 0.1801 &&
                                window.state.HEDGE8_EXPERT_WEIGHTS.ewma10 >= 0.0599 &&
-                               JSON.stringify(slotDist) === JSON.stringify([0, 3, 8, 9, 5, 2, 3]) &&
+                               JSON.stringify(slotDist) === JSON.stringify([0, 4, 8, 8, 3, 0, 7]) &&
                                JSON.stringify(wfNext.pool16) === JSON.stringify(directNext.pool16) &&
                                JSON.stringify(wfNext.v4[0].numbers) === JSON.stringify(directNext.v4[0].numbers) &&
                                (wf1248.top7Anchors || wf1248.top6Anchors).length === 7 && wf1248.support10.length === 10 &&

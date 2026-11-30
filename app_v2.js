@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.11.18.1829 - BUILD_DATE: 2026-11-18] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.11.30.1537 - BUILD_DATE: 2026-11-30] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.11.18.1829)
+ * Lucky777 Smart Bundle (v2026.11.30.1537)
  */
 
 
@@ -22743,7 +22743,7 @@ function exitHistoryIsolation(wasIsolated) {
     }
 }
 
-const ALGO_REVISION_3B = 'v2026.11_3b_17wheel_core7_v9';
+const ALGO_REVISION_3B = 'v2026.11_3b_17wheel_core7_v10';
 
 function hasConfirmedLedgerForRound(userId, roundNum) {
     const cleanU = String(userId || '').trim().toLowerCase();
@@ -22769,9 +22769,10 @@ function hasConfirmedLedgerForRound(userId, roundNum) {
 }
 
 function isRound1251UpgradePending(snap, roundNum, userId) {
-    if (Number(roundNum) !== 1251 || !snap || typeof snap !== 'object') return false;
+    const r = Number(roundNum);
+    if ((r !== 1251 && r < 1253) || !snap || typeof snap !== 'object') return false;
     if (snap.algoRevision === ALGO_REVISION_3B) return false;
-    if (hasConfirmedLedgerForRound(userId, 1251)) return false;
+    if (hasConfirmedLedgerForRound(userId, r)) return false;
     return true;
 }
 
@@ -22960,11 +22961,11 @@ function _selectBalancedPool16_3B(dynScore, rng, crowdAvoidMap = null) {
     return { pool16: picked.sort((a, b) => a - b), scoreMap };
 }
 
-// 17수(Core 7 + Sup 10) 30-slot quota (1안 균형형): [C6+S0:3, C5+S1:2, C4+S2:5, C3+S3:9, C2+S4:8, C1+S5:3, C0+S6:0]
+// 17수(Core 7 + Sup 10) 30-slot quota (Core7 100% 1등 직결형): [C6+S0:7, C5+S1:0, C4+S2:3, C3+S3:8, C2+S4:8, C1+S5:4, C0+S6:0]
 const _PLAN_A_CORE_SLOTS_3B = new Int8Array([
-    6, 6, 6, 5, 5, 4, 4, 4, 4, 4,
-    3, 3, 3, 3, 3, 3, 3, 3, 3, 2,
-    2, 2, 2, 2, 2, 2, 2, 1, 1, 1
+    6, 6, 6, 6, 6, 6, 6, 4, 4, 4,
+    3, 3, 3, 3, 3, 3, 3, 3, 2, 2,
+    2, 2, 2, 2, 2, 2, 1, 1, 1, 1
 ]);
 
 function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = null, isPastHistoricalWinFn = null, core7Nums = null) {
@@ -23598,25 +23599,15 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
     const top7Set = new Set(top7Anchors);
     const support10 = pool16.filter(n => !top7Set.has(n));
 
-    // 2. #1~3 슬롯 Core 7 직결 고정(3개 조합) + 잔여 27게임 17수 커버링 2-opt 휠링
-    const pinned3Combos = [top6Anchors];
+    // 2. #1~7 슬롯 Core 7 전체 직결 고정(C(7,6)=7개 조합 100% 편입) + 잔여 23게임 17수 커버링 2-opt 휠링
+    const pinned7Combos = [top6Anchors];
     if (core7th !== undefined) {
-        const rot = Math.abs(seed) % 6;
-        const dropCandidates = [];
-        for (let i = 0; i < 6; i++) dropCandidates.push((rot + i) % 6);
-        const nonExtremeDrops = [];
-        const fallbackDrops = [];
-        for (const dIdx of dropCandidates) {
+        for (let dIdx = 0; dIdx < 6; dIdx++) {
             const combo6 = [...top6Ranked.filter((_, idx) => idx !== dIdx), core7th].sort((a, b) => a - b);
-            if (!isCore6Extreme(combo6)) nonExtremeDrops.push(combo6);
-            else fallbackDrops.push(combo6);
-        }
-        const extras = [...nonExtremeDrops, ...fallbackDrops];
-        for (let k = 0; k < 2 && k < extras.length; k++) {
-            pinned3Combos.push(extras[k]);
+            pinned7Combos.push(combo6);
         }
     }
-    const rawGames = _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinned3Combos, isPastHistoricalWinFn, top7Anchors);
+    const rawGames = _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinned7Combos, isPastHistoricalWinFn, top7Anchors);
 
     const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
     const poolStr = pool16.join(',');
