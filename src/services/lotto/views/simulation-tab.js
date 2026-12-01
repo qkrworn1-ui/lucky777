@@ -1379,6 +1379,12 @@ export async function runRealHistoricalSimulation() {
     const liveC5 = document.getElementById('simLiveCount5th');
     const livePrizeEl = document.getElementById('simLiveTotalPrize');
     const liveRoiEl = document.getElementById('simLiveRoi');
+    const elSimTotalHits = document.getElementById('simTotalHits');
+    const elSimHitRate = document.getElementById('simHitRate');
+    const elSimRoiValue = document.getElementById('simRoiValue');
+    const elSimTotalInv = document.getElementById('simTotalInvestment');
+    const elSimTotalPrize = document.getElementById('simTotalPrize');
+    const elSimRealRoi = document.getElementById('simRealRoi');
 
     if (!btn || !progContainer) return;
 
@@ -1394,7 +1400,7 @@ export async function runRealHistoricalSimulation() {
     }, 50);
 
     // Reset live stats
-    let live1st = 0, live2nd = 0, live3rd = 0, live4th = 0, live5th = 0, livePrize = 0;
+    let live1st = 0, live2nd = 0, live3rd = 0, live4th = 0, live5th = 0, livePrize = 0, prevChunkPrize = 0, prizeFlashTimer = null;
     if (liveC1) liveC1.textContent = '0';
     if (liveC2) liveC2.textContent = '0';
     if (liveC3) liveC3.textContent = '0';
@@ -1402,6 +1408,12 @@ export async function runRealHistoricalSimulation() {
     if (liveC5) liveC5.textContent = '0';
     if (livePrizeEl) livePrizeEl.textContent = '0 원';
     if (liveRoiEl) liveRoiEl.textContent = 'ROI 0.0%';
+    if (elSimTotalHits) elSimTotalHits.textContent = '0 회';
+    if (elSimHitRate) elSimHitRate.textContent = '실시간 백테스팅 집계 중...';
+    if (elSimRoiValue) elSimRoiValue.textContent = '0.0% (집계 중)';
+    if (elSimTotalInv) elSimTotalInv.textContent = '0 원';
+    if (elSimTotalPrize) elSimTotalPrize.textContent = '0 원';
+    if (elSimRealRoi) elSimRealRoi.textContent = '0.0% (0 원)';
     if (feedContainer) {
         feedContainer.innerHTML = `
             <div style="text-align: center; padding: 10px 0; font-size: 0.68rem; color: #64748b;">
@@ -1613,7 +1625,30 @@ export async function runRealHistoricalSimulation() {
             const userMul = (effectiveTarget === '__ALL__') ? ((state.allRegisteredUsersList && state.allRegisteredUsersList.length) || 1) : 1;
             const totalInvested = processed * gamesPerR * userMul * 1000;
             const currentRoi = totalInvested > 0 ? ((livePrize / totalInvested) * 100).toFixed(0) : 0;
+            const currentRoiDec = totalInvested > 0 ? ((livePrize / totalInvested) * 100).toFixed(1) : '0.0';
             if (liveRoiEl) liveRoiEl.textContent = `ROI +${Number(currentRoi).toLocaleString()}%`;
+
+            // ⚡ 실시간 총당첨금액 · 투자금 · ROI · 누적 적중수 즉시 반영
+            const liveTotalHits = live1st + live2nd + live3rd + live4th + live5th;
+            const liveEvalGames = processed * gamesPerR * userMul;
+            const liveHitPct = liveEvalGames > 0 ? ((liveTotalHits / liveEvalGames) * 100).toFixed(2) : '0.00';
+            const liveNetProfit = livePrize - totalInvested;
+            if (elSimTotalHits) elSimTotalHits.textContent = `${liveTotalHits.toLocaleString()} 회`;
+            if (elSimHitRate) elSimHitRate.textContent = `실시간 ${liveHitPct}% 적중 (${liveTotalHits.toLocaleString()} / ${liveEvalGames.toLocaleString()}G)`;
+            if (elSimRoiValue) elSimRoiValue.textContent = `${Number(currentRoiDec).toLocaleString()}% (실시간)`;
+            if (elSimTotalInv) elSimTotalInv.textContent = `${totalInvested.toLocaleString()} 원`;
+            if (elSimTotalPrize) {
+                elSimTotalPrize.textContent = `${livePrize.toLocaleString()} 원`;
+                if (livePrize > prevChunkPrize) {
+                    elSimTotalPrize.style.textShadow = '0 0 12px rgba(76, 209, 55, 0.75)';
+                    clearTimeout(prizeFlashTimer);
+                    prizeFlashTimer = setTimeout(() => {
+                        if (elSimTotalPrize) elSimTotalPrize.style.textShadow = '';
+                    }, 220);
+                }
+            }
+            if (elSimRealRoi) elSimRealRoi.textContent = `${Number(currentRoiDec).toLocaleString()}% (${liveNetProfit >= 0 ? '+' : ''}${liveNetProfit.toLocaleString()} 원)`;
+            prevChunkPrize = livePrize;
 
             // Update mini ball row with latest draw
             if (ballRowEl && latestDrawForBalls && Array.isArray(latestDrawForBalls.numbers)) {
