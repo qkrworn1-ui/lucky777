@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.01.1320 - BUILD_DATE: 2026-12-01] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.01.1341 - BUILD_DATE: 2026-12-01] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.01.1320)
+ * Lucky777 Smart Bundle (v2026.12.01.1341)
  */
 
 
@@ -22246,28 +22246,40 @@ async function fetchWithProxyFailover(targetUrl, expectedType = 'json', logDescr
         }
     ];
 
-    for (let i = 0; i < proxies.length; i++) {
-        const p = proxies[i];
-        try {
-            if (logDescription) {
-                appendScrapingLog(`${logDescription} (${i + 1}/${proxies.length}차: ${p.name} 연결 시도)...`, 'info');
-            }
-            updateScrapingStatus(`서버 통신 중 (${i + 1}/${proxies.length}차: ${p.name})...`);
-            const result = await p.fn(targetUrl);
-            if (result) {
-                if (logDescription) {
-                    appendScrapingLog(`${p.name} 통신 성공! 데이터 수신 완료.`, 'success');
-                }
-                return result;
-            }
-        } catch (err) {
-            console.warn(`[Scraper] ${p.name} failed:`, err.message);
-            if (logDescription) {
-                appendScrapingLog(`${p.name} 응답 지연 (${err.message}) ➔ 다음 게이트웨이 자동 전환...`, 'warn');
-            }
-        }
+    if (logDescription) {
+        appendScrapingLog(`${logDescription} (병렬 게이트웨이 ${proxies.length}종 동시 연결 시도)...`, 'info');
     }
-    return null;
+    updateScrapingStatus(`서버 병렬 통신 중 (${proxies.length}개 게이트웨이)...`);
+
+    const racePromises = proxies.map(async (p) => {
+        const result = await p.fn(targetUrl);
+        if (!result) throw new Error('Empty response');
+        return { name: p.name, result };
+    });
+
+    try {
+        const winner = typeof Promise.any === 'function'
+            ? await Promise.any(racePromises)
+            : await (async () => {
+                for (const p of proxies) {
+                    try {
+                        const r = await p.fn(targetUrl);
+                        if (r) return { name: p.name, result: r };
+                    } catch (e) {}
+                }
+                throw new Error('All proxies failed');
+            })();
+        if (logDescription) {
+            appendScrapingLog(`${winner.name} 통신 성공! 데이터 수신 완료.`, 'success');
+        }
+        return winner.result;
+    } catch (err) {
+        console.warn('[Scraper] All parallel proxies failed:', err);
+        if (logDescription) {
+            appendScrapingLog(`모든 게이트웨이 응답 지연/실패 ➔ 로컬 폴백 전환`, 'warn');
+        }
+        return null;
+    }
 }
 
 /**
@@ -56230,8 +56242,6 @@ function switchLottoTab(target) {
 
                 try {
                     if (target === 'tab-generator') {
-                        if (typeof renderTop5Combinations === 'function') renderTop5Combinations(false);
-                        if (typeof updateTop7AlgoUI === 'function') updateTop7AlgoUI();
                         if (typeof updateSavedCount === 'function') updateSavedCount();
                         if (typeof renderSavedList === 'function') renderSavedList();
                     } else if (target === 'tab-algorithms') {
@@ -56266,7 +56276,6 @@ function switchLottoTab(target) {
             }
             try {
                 if (target === 'tab-generator') {
-                    if (typeof renderTop5Combinations === 'function') renderTop5Combinations(false);
                     if (typeof updateSavedCount === 'function') updateSavedCount();
                     if (typeof renderSavedList === 'function') renderSavedList();
                 } else if (target === 'tab-algorithms') {

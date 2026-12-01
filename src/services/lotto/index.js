@@ -684,8 +684,6 @@ export function switchLottoTab(target) {
 
                 try {
                     if (target === 'tab-generator') {
-                        if (typeof renderTop5Combinations === 'function') renderTop5Combinations(false);
-                        if (typeof updateTop7AlgoUI === 'function') updateTop7AlgoUI();
                         if (typeof updateSavedCount === 'function') updateSavedCount();
                         if (typeof renderSavedList === 'function') renderSavedList();
                     } else if (target === 'tab-algorithms') {
@@ -720,7 +718,6 @@ export function switchLottoTab(target) {
             }
             try {
                 if (target === 'tab-generator') {
-                    if (typeof renderTop5Combinations === 'function') renderTop5Combinations(false);
                     if (typeof updateSavedCount === 'function') updateSavedCount();
                     if (typeof renderSavedList === 'function') renderSavedList();
                 } else if (target === 'tab-algorithms') {

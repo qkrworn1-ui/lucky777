@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.01.1320",
+  "version": "v2026.12.01.1341",
   "buildDate": "2026-12-01",
-  "description": "v10 snapshot guard + 17-num UI/prob-table sync",
-  "buildTimestamp": "2026-12-01T13:20:40.704378",
+  "description": "perf: sw cache-first, tab dedup, preconnect, parallel proxy",
+  "buildTimestamp": "2026-12-01T13:41:34.475724",
   "buildHistory": [
-    {
-      "version": "v2026.11.18.1347",
-      "buildDate": "2026-11-18",
-      "buildTime": "13:47",
-      "buildDateTime": "2026-11-18 13:47",
-      "buildTimestamp": "2026-11-18T13:47:40.899213",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
     {
       "version": "v2026.11.18.1452",
       "buildDate": "2026-11-18",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-01 13:20",
       "buildTimestamp": "2026-12-01T13:20:40.704378",
       "description": "v10 snapshot guard + 17-num UI/prob-table sync"
+    },
+    {
+      "version": "v2026.12.01.1341",
+      "buildDate": "2026-12-01",
+      "buildTime": "13:41",
+      "buildDateTime": "2026-12-01 13:41",
+      "buildTimestamp": "2026-12-01T13:41:34.475724",
+      "description": "perf: sw cache-first, tab dedup, preconnect, parallel proxy"
     }
   ],
-  "buildTime": "13:20",
-  "buildDateTime": "2026-12-01 13:20"
+  "buildTime": "13:41",
+  "buildDateTime": "2026-12-01 13:41"
 }

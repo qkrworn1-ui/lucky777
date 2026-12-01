@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lucky777-pwa-v2026.12.01.1320';
+const CACHE_NAME = 'lucky777-pwa-v2026.12.01.1341';
 
 function getBasePath() {
   try {
@@ -77,9 +77,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // Static versioned assets: Cache-First for instant 0ms repeat loads (CACHE_NAME is versioned per build)
   e.respondWith(
-    fetch(e.request)
-      .then((networkResponse) => {
+    caches.match(e.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(e.request).then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
           const resClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -87,15 +91,12 @@ self.addEventListener('fetch', (e) => {
           });
         }
         return networkResponse;
-      })
-      .catch(() => {
-        return caches.match(e.request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
-          if (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html')) {
-            return caches.match(`${BASE_PATH}index.html`) || caches.match(BASE_PATH);
-          }
-        });
-      })
+      });
+    }).catch(() => {
+      if (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html')) {
+        return caches.match(`${BASE_PATH}index.html`) || caches.match(BASE_PATH);
+      }
+    })
   );
 });
 
