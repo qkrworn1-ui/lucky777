@@ -1,25 +1,9 @@
 {
-  "version": "v2026.12.01.1341",
+  "version": "v2026.12.01.1400.54",
   "buildDate": "2026-12-01",
-  "description": "perf: sw cache-first, tab dedup, preconnect, parallel proxy",
-  "buildTimestamp": "2026-12-01T13:41:34.475724",
+  "description": "feat: sim theoretical expectations + winMask speed optimization",
+  "buildTimestamp": "2026-12-01T14:00:54.956614",
   "buildHistory": [
-    {
-      "version": "v2026.11.18.1452",
-      "buildDate": "2026-11-18",
-      "buildTime": "14:52",
-      "buildDateTime": "2026-11-18 14:52",
-      "buildTimestamp": "2026-11-18T14:52:08.550982",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
-    {
-      "version": "v2026.11.18.1459",
-      "buildDate": "2026-11-18",
-      "buildTime": "14:59",
-      "buildDateTime": "2026-11-18 14:59",
-      "buildTimestamp": "2026-11-18T14:59:01.532789",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
     {
       "version": "v2026.11.18.1512",
       "buildDate": "2026-11-18",
@@ -123,8 +107,24 @@
       "buildDateTime": "2026-12-01 13:41",
       "buildTimestamp": "2026-12-01T13:41:34.475724",
       "description": "perf: sw cache-first, tab dedup, preconnect, parallel proxy"
+    },
+    {
+      "version": "v2026.12.01.1400",
+      "buildDate": "2026-12-01",
+      "buildTime": "14:00",
+      "buildDateTime": "2026-12-01 14:00",
+      "buildTimestamp": "2026-12-01T14:00:26.933707",
+      "description": "feat: sim theoretical expectations + winMask speed optimization"
+    },
+    {
+      "version": "v2026.12.01.1400.54",
+      "buildDate": "2026-12-01",
+      "buildTime": "14:00",
+      "buildDateTime": "2026-12-01 14:00",
+      "buildTimestamp": "2026-12-01T14:00:54.956614",
+      "description": "feat: sim theoretical expectations + winMask speed optimization"
     }
   ],
-  "buildTime": "13:41",
-  "buildDateTime": "2026-12-01 13:41"
+  "buildTime": "14:00",
+  "buildDateTime": "2026-12-01 14:00"
 }

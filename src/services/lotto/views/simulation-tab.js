@@ -409,7 +409,10 @@ export function renderSimulationTab(targetRound = null) {
     if (el_simTotalDraws) {
         if (cfg.hasSelection) {
             if (effectiveTarget === '__ALL__') {
-                el_simTotalDraws.textContent = `${totalDraws.toLocaleString()}회 (${engineSummary} × 회원 ${registeredCount}명 = 회차당 ${evaluatedGamesPerRound}게임 [전체 회원 종합])`;
+                const uniqTxt = (coreStats && coreStats.totalUniqueGames > 0 && totalCombosEvaluated > 0)
+                    ? ` · 고유 ${coreStats.totalUniqueGames.toLocaleString()}G (${((coreStats.totalUniqueGames / totalCombosEvaluated) * 100).toFixed(1)}%)`
+                    : '';
+                el_simTotalDraws.textContent = `${totalDraws.toLocaleString()}회 (${engineSummary} × 회원 ${registeredCount}명 = 회차당 ${evaluatedGamesPerRound}게임${uniqTxt})`;
             } else {
                 const targetLabel = (effectiveTarget === authId) ? '관리자 본인' : effectiveTarget;
                 el_simTotalDraws.textContent = `${totalDraws.toLocaleString()}회 (${engineSummary} = 회차당 ${gamesPerRound}게임 [${targetLabel}])`;
@@ -456,9 +459,15 @@ export function renderSimulationTab(targetRound = null) {
     }
     const el_simHitRate = document.getElementById('simHitRate');
     if (el_simHitRate) {
-        el_simHitRate.textContent = hasExecutedSim 
-            ? `실제 ${actualHitRate.toFixed(2)}% 적중 (${totalHits.toLocaleString()} / ${totalCombosEvaluated.toLocaleString()}게임)`
-            : `백테스팅 실행 대기 중 (상단 버튼을 눌러주세요)`;
+        if (hasExecutedSim) {
+            const evalBase = (coreStats && coreStats.totalUniqueGames > 0) ? coreStats.totalUniqueGames : totalCombosEvaluated;
+            const expR1 = (evalBase / 8145060).toFixed(2);
+            const expR2 = (evalBase / 1357510).toFixed(2);
+            const expR3 = (evalBase / 35724).toFixed(1);
+            el_simHitRate.textContent = `실제 ${actualHitRate.toFixed(2)}% 적중 (${totalHits.toLocaleString()} / ${totalCombosEvaluated.toLocaleString()}G · 이론기대 1등 ${expR1}회 · 2등 ${expR2}회 · 3등 ${expR3}회)`;
+        } else {
+            el_simHitRate.textContent = `백테스팅 실행 대기 중 (상단 버튼을 눌러주세요)`;
+        }
     }
     
     const investment = hasExecutedSim ? totalCombosEvaluated * 1000 : 0;
@@ -1427,9 +1436,12 @@ export async function runRealHistoricalSimulation() {
         pool16Hits4Plus: 0,
         pool16Hits5Plus: 0,
         pool16Hits6: 0,
+        totalUniqueGames: 0,
         bestCaptureRound: null
     };
     let r = maxRound;
+    const winMask = new Uint8Array(46);
+    const roundUniqSet = new Set();
 
     function getHistoricalDrawData(round) {
         const h = (typeof getSafeActualDraw === 'function') ? (getSafeActualDraw(round) || (state.mergedHistory ? state.mergedHistory[round] : null)) : (state.mergedHistory ? state.mergedHistory[round] : null);
@@ -1461,8 +1473,8 @@ export async function runRealHistoricalSimulation() {
                 return;
             }
 
-            const chunkBudgetMs = _simScanSpeed >= 8 ? 34 : (_simScanSpeed >= 3 ? 22 : 14);
-            const minBatch = (effectiveTarget === '__ALL__') ? 6 : (_simScanSpeed >= 3 ? 24 : 14);
+            const chunkBudgetMs = _simScanSpeed >= 8 ? 80 : (_simScanSpeed >= 3 ? 32 : 16);
+            const minBatch = (effectiveTarget === '__ALL__') ? (_simScanSpeed >= 8 ? 16 : 6) : (_simScanSpeed >= 3 ? 32 : 14);
             const tChunkStart = performance.now();
             let processedInChunk = 0;
 
@@ -1475,7 +1487,8 @@ export async function runRealHistoricalSimulation() {
                 if (!drawData || !Array.isArray(drawData.numbers) || drawData.numbers.length !== 6) continue;
                 latestDrawForBalls = drawData;
 
-                const winningSet = new Set(drawData.numbers);
+                winMask.fill(0);
+                for (let wi = 0; wi < 6; wi++) winMask[drawData.numbers[wi]] = 1;
                 const bonusNum = drawData.bonus;
 
                 const simulatedCombos = getCombosForSimulationRound(r, cfg, effectiveTarget, scoreCache);
@@ -1489,12 +1502,12 @@ export async function runRealHistoricalSimulation() {
                 if (firstMeta) {
                     let c6Main = 0;
                     const t6 = firstMeta.top6 || [];
-                    for (let ti = 0; ti < t6.length; ti++) if (winningSet.has(t6[ti])) c6Main++;
+                    for (let ti = 0; ti < t6.length; ti++) if (winMask[t6[ti]]) c6Main++;
                     let s10Main = 0;
                     const s10 = firstMeta.support10 || [];
-                    for (let si = 0; si < s10.length; si++) if (winningSet.has(s10[si])) s10Main++;
+                    for (let si = 0; si < s10.length; si++) if (winMask[s10[si]]) s10Main++;
                     const p16 = firstMeta.pool16 || [];
-                    for (let pi = 0; pi < p16.length; pi++) if (winningSet.has(p16[pi])) p16MainCached++;
+                    for (let pi = 0; pi < p16.length; pi++) if (winMask[p16[pi]]) p16MainCached++;
                     coreRoundStats.core6HitSum += c6Main;
                     if (c6Main >= 3) coreRoundStats.core6Hits3Plus++;
                     if (c6Main === 6) coreRoundStats.core6Hits6++;
@@ -1507,18 +1520,17 @@ export async function runRealHistoricalSimulation() {
                     if (p16MainCached === 6) coreRoundStats.pool16Hits6++;
                 }
 
+                if (effectiveTarget === '__ALL__') roundUniqSet.clear();
                 for (let ci = 0; ci < simulatedCombos.length; ci++) {
                     const combo = simulatedCombos[ci];
                     const cNums = combo.numbers;
                     if (!cNums || cNums.length !== 6) continue;
-                    let realMatchCount = 0;
-                    let isBonusMatch = false;
-                    for (let ni = 0; ni < 6; ni++) {
-                        const val = cNums[ni];
-                        if (winningSet.has(val)) realMatchCount++;
-                        else if (val === bonusNum) isBonusMatch = true;
+                    if (effectiveTarget === '__ALL__') {
+                        roundUniqSet.add((((((cNums[0] * 46 + cNums[1]) * 46 + cNums[2]) * 46 + cNums[3]) * 46 + cNums[4]) * 46 + cNums[5]));
                     }
+                    const realMatchCount = winMask[cNums[0]] + winMask[cNums[1]] + winMask[cNums[2]] + winMask[cNums[3]] + winMask[cNums[4]] + winMask[cNums[5]];
                     if (realMatchCount < 3) continue;
+                    const isBonusMatch = (realMatchCount === 5) && (cNums[0] === bonusNum || cNums[1] === bonusNum || cNums[2] === bonusNum || cNums[3] === bonusNum || cNums[4] === bonusNum || cNums[5] === bonusNum);
 
                     let prizeRank = 0;
                     if (realMatchCount === 6) prizeRank = 1;
@@ -1562,6 +1574,9 @@ export async function runRealHistoricalSimulation() {
                     }
                 }
 
+                if (effectiveTarget === '__ALL__') coreRoundStats.totalUniqueGames += roundUniqSet.size;
+                else coreRoundStats.totalUniqueGames += simulatedCombos.length;
+
                 if (roundWonAny) coreRoundStats.winningRounds++;
                 if (firstMeta) {
                     const prevBest = coreRoundStats.bestCaptureRound;
@@ -1580,7 +1595,7 @@ export async function runRealHistoricalSimulation() {
 
             if (targetRoundEl) targetRoundEl.textContent = `제 ${Math.max(startRound, r).toLocaleString()}회차 대조 중`;
             if (dateLabelEl && latestDrawForBalls) {
-                dateLabelEl.textContent = `추첨일: ${latestDrawForBalls.date || latestDrawForBalls.drwNoDate || ''} (현행 코어 16수 공식 적용)`;
+                dateLabelEl.textContent = `추첨일: ${latestDrawForBalls.date || latestDrawForBalls.drwNoDate || ''} (현행 코어 17수 공식 적용)`;
             }
 
             if (liveC1) liveC1.textContent = live1st;
@@ -1841,4 +1856,3 @@ if (typeof window !== 'undefined') {
         renderSimulationTab(targetRound);
     };
 }
-
