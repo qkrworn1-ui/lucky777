@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.01.1422 - BUILD_DATE: 2026-12-01] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.01.1448 - BUILD_DATE: 2026-12-01] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.01.1422)
+ * Lucky777 Smart Bundle (v2026.12.01.1448)
  */
 
 
@@ -38526,7 +38526,7 @@ async function runRealHistoricalSimulation() {
         totalUniqueGames: 0,
         bestCaptureRound: null
     };
-    let r = maxRound;
+    let r = startRound;
     const winMask = new Uint8Array(46);
     const roundUniqSet = new Set();
 
@@ -38567,7 +38567,7 @@ async function runRealHistoricalSimulation() {
 
             let latestDrawForBalls = null;
 
-            for (; r >= startRound; r--) {
+            for (; r <= maxRound; r++) {
                 if (processedInChunk >= minBatch && (performance.now() - tChunkStart) >= chunkBudgetMs) break;
                 processedInChunk++;
                 const drawData = getHistoricalDrawData(r);
@@ -38674,13 +38674,13 @@ async function runRealHistoricalSimulation() {
             }
 
             // Update HUD Counters
-            const processed = maxRound - r;
+            const processed = r - startRound;
             const pct = Math.min(100, Math.round((processed / totalRangeRounds) * 100));
             if (progBar) progBar.style.width = `${pct}%`;
             if (progText) progText.innerHTML = `<i class="fa-solid fa-microchip"></i> ${startRound}~${maxRound}회 [${targetTitle}] 핵심·보조 코어 백테스팅 중... <strong style="color:#fff;">${pct}%</strong>`;
             if (progCount) progCount.textContent = `${processed.toLocaleString()} / ${totalRangeRounds.toLocaleString()} 회차`;
 
-            if (targetRoundEl) targetRoundEl.textContent = `제 ${Math.max(startRound, r).toLocaleString()}회차 대조 중`;
+            if (targetRoundEl) targetRoundEl.textContent = `제 ${Math.min(maxRound, r).toLocaleString()}회차 대조 중`;
             if (dateLabelEl && latestDrawForBalls) {
                 dateLabelEl.textContent = `추첨일: ${latestDrawForBalls.date || latestDrawForBalls.drwNoDate || ''} (현행 코어 17수 공식 적용)`;
             }
@@ -38741,7 +38741,7 @@ async function runRealHistoricalSimulation() {
                 playSimCoinSound();
             }
 
-            if (r >= startRound) {
+            if (r <= maxRound) {
                 if (_simScanSpeed >= 8) {
                     setTimeout(processChunk, 0);
                 } else {
