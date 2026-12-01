@@ -14,29 +14,29 @@ let _simBonusLocation = 'none'; // 'none' | 'core' | 'support'
 
 export const CORE_HIT_PROB_DATA = {
     core6: [
-        { hits: 6, appearProb: '0.00001%', winProb: '100.00%', r1: '100.00%', r2p: '100.00%', r3p: '100.00%', r4p: '100.00%', avgGames: '9.00G', badge: '👑 1등 100% 직결 (#1 조합)', highlight: 'gold' },
-        { hits: 5, appearProb: '0.0029%', winProb: '100.00%', r1: '3.33% (보조1일치)', r2p: '2.53% (코어내 보너스 100%)', r3p: '100.00%', r4p: '100.00%', avgGames: '6.47G', badge: '🥇 1등 3.33% · 3등+ 100% · 보너스시 2등', highlight: 'gold' },
-        { hits: 4, appearProb: '0.1365%', winProb: '100.00%', r1: '0.44% (보조2일치)', r2p: '0.01%', r3p: '33.60%', r4p: '100.00%', avgGames: '4.75G', badge: '✨ 1등 0.44% · 4등+ 100% 확정', highlight: 'emerald' },
-        { hits: 3, appearProb: '2.2441%', winProb: '100.00%', r1: '0.00%', r2p: '0.03%', r3p: '0.62%', r4p: '16.91%', avgGames: '3.48G', badge: '⭐ 5등 이상 100% 확정', highlight: 'emerald' },
-        { hits: 2, appearProb: '15.1474%', winProb: '61.70%', r1: '0.00%', r2p: '0.00%', r3p: '0.23%', r4p: '9.52%', avgGames: '1.50G', badge: '보조 1+개 합산 시 당첨', highlight: 'none' },
-        { hits: 1, appearProb: '42.4127%', winProb: '33.91%', r1: '0.00%', r2p: '0.00%', r3p: '0.03%', r4p: '3.24%', avgGames: '0.71G', badge: '보조 2+개 합산 시 당첨', highlight: 'none' },
-        { hits: 0, appearProb: '40.0565%', winProb: '14.06%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.77%', avgGames: '0.24G', badge: '보조 3+개 단독 방어 시 당첨', highlight: 'none' }
+        { hits: 6, appearProb: '0.0001%', winProb: '100.00%', r1: '100.00%', r2p: '100.00%', r3p: '100.00%', r4p: '100.00%', avgGames: '14.57G', badge: '👑 1등 100% + 2·3등 6G 직결 (7C6)', highlight: 'gold' },
+        { hits: 5, appearProb: '0.0098%', winProb: '100.00%', r1: '0.00%', r2p: '0.07%', r3p: '100.00%', r4p: '100.00%', avgGames: '12.22G', badge: '🥇 3등+ 100%(2G) · 4등+ 100%(5G)', highlight: 'gold' },
+        { hits: 4, appearProb: '0.3021%', winProb: '100.00%', r1: '0.00%', r2p: '0.03%', r3p: '1.38%', r4p: '100.00%', avgGames: '10.41G', badge: '✨ 4등+ 100%(3G) · 5등 4G 확정', highlight: 'emerald' },
+        { hits: 3, appearProb: '3.6250%', winProb: '100.00%', r1: '0.00%', r2p: '0.01%', r3p: '0.49%', r4p: '16.09%', avgGames: '5.98G', badge: '⭐ 5등 이상 100% (4G+) 확정', highlight: 'emerald' },
+        { hits: 2, appearProb: '19.0314%', winProb: '55.90%', r1: '0.00%', r2p: '0.01%', r3p: '0.15%', r4p: '5.94%', avgGames: '1.05G', badge: '보조 1+개 합산 시 당첨', highlight: 'none' },
+        { hits: 1, appearProb: '43.1377%', winProb: '28.04%', r1: '0.00%', r2p: '0.00%', r3p: '0.04%', r4p: '1.88%', avgGames: '0.45G', badge: '보조 2+개 합산 시 당첨', highlight: 'none' },
+        { hits: 0, appearProb: '33.8939%', winProb: '11.40%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.59%', avgGames: '0.18G', badge: '보조 3+개 단독 방어 시 당첨', highlight: 'none' }
     ],
     support10: [
-        { hits: 6, appearProb: '0.0026%', winProb: '100.00%', r3p: '44.40%', r4p: '100.00%', avgGames: '12.18G', badge: '🏆 1등 1.43%(3슬롯) · 3등+ 44.4% · 4등+ 100%', highlight: 'gold' },
-        { hits: 5, appearProb: '0.1083%', winProb: '100.00%', r3p: '6.62%', r4p: '79.36%', avgGames: '8.13G', badge: '🔥 4등+ 79.4% · 평균 8.1G 동시당첨', highlight: 'gold' },
-        { hits: 4, appearProb: '1.5341%', winProb: '100.00%', r3p: '1.65%', r4p: '42.56%', avgGames: '4.87G', badge: '✨ 5등+ 100% · 4등+ 42.6%', highlight: 'emerald' },
-        { hits: 3, appearProb: '9.6427%', winProb: '91.70%', r3p: '0.43%', r4p: '15.62%', avgGames: '2.45G', badge: '⭐ 5등 방어 91.7% (2.45G)', highlight: 'emerald' },
-        { hits: 2, appearProb: '28.9280%', winProb: '48.95%', r3p: '0.01%', r4p: '3.81%', avgGames: '0.95G', badge: '핵심 1+개 합산 시 당첨', highlight: 'none' },
-        { hits: 1, appearProb: '39.8563%', winProb: '15.75%', r3p: '0.00%', r4p: '0.39%', avgGames: '0.26G', badge: '핵심 2+개 합산 시 당첨', highlight: 'none' },
-        { hits: 0, appearProb: '19.9282%', winProb: '4.89%', r3p: '0.01%', r4p: '0.44%', avgGames: '0.07G', badge: '핵심 3+개 단독 적중 시 당첨', highlight: 'none' }
+        { hits: 6, appearProb: '0.0026%', winProb: '100.00%', r3p: '9.18%', r4p: '90.88%', avgGames: '7.92G', badge: '🏆 4등+ 90.9% · 평균 7.9G 동시당첨', highlight: 'gold' },
+        { hits: 5, appearProb: '0.1083%', winProb: '100.00%', r3p: '4.09%', r4p: '62.18%', avgGames: '5.38G', badge: '🔥 4등+ 62.2% · 평균 5.4G 동시당첨', highlight: 'gold' },
+        { hits: 4, appearProb: '1.5341%', winProb: '98.45%', r3p: '1.47%', r4p: '30.63%', avgGames: '3.30G', badge: '✨ 5등+ 98.5% · 4등+ 30.6%', highlight: 'emerald' },
+        { hits: 3, appearProb: '9.6427%', winProb: '79.89%', r3p: '0.30%', r4p: '11.54%', avgGames: '1.75G', badge: '⭐ 5등 방어 79.9% (1.75G)', highlight: 'emerald' },
+        { hits: 2, appearProb: '28.9280%', winProb: '45.25%', r3p: '0.05%', r4p: '3.35%', avgGames: '0.82G', badge: '핵심 1+개 합산 시 당첨', highlight: 'none' },
+        { hits: 1, appearProb: '39.8563%', winProb: '17.54%', r3p: '0.01%', r4p: '0.61%', avgGames: '0.40G', badge: '핵심 2+개 합산 시 당첨', highlight: 'none' },
+        { hits: 0, appearProb: '19.9282%', winProb: '7.85%', r3p: '0.01%', r4p: '0.79%', avgGames: '0.39G', badge: '핵심 3+개 단독 적중 시 당첨', highlight: 'none' }
     ],
     pool16: [
-        { hits: 6, appearProb: '0.0983%', winProb: '100.00%', r1: '0.375%', r2p: '1.01%', r3p: '22.85%', r4p: '99.79%', avgGames: '11.75G', badge: '👑 4등+ 99.8% · 3등+ 22.9% · 평균 11.8G', highlight: 'gold' },
-        { hits: 5, appearProb: '1.5552%', winProb: '100.00%', r1: '0.00%', r2p: '0.10%', r3p: '4.16%', r4p: '80.52%', avgGames: '7.25G', badge: '🔥 4등+ 80.5% · 평균 7.3G', highlight: 'gold' },
-        { hits: 4, appearProb: '9.0720%', winProb: '100.00%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '25.16%', avgGames: '3.54G', badge: '✨ 5등+ 100% 보장 · 4등 25.2%', highlight: 'emerald' },
-        { hits: 3, appearProb: '25.1225%', winProb: '84.38%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '1.07G', badge: '⭐ 5등 커버리지 84.4%', highlight: 'emerald' },
-        { hits: 2, appearProb: '34.9920%', winProb: '0.00%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '0.00G', badge: '2개 이하 일치 시 당첨 없음', highlight: 'none' }
+        { hits: 6, appearProb: '0.1519%', winProb: '100.00%', r1: '0.31%', r2p: '0.57%', r3p: '13.82%', r4p: '94.93%', avgGames: '10.17G', badge: '👑 4등+ 94.9% · 3등+ 13.8% · 평균 10.2G', highlight: 'gold' },
+        { hits: 5, appearProb: '2.1272%', winProb: '100.00%', r1: '0.00%', r2p: '0.07%', r3p: '2.38%', r4p: '60.47%', avgGames: '6.13G', badge: '🔥 4등+ 60.5% · 평균 6.1G', highlight: 'gold' },
+        { hits: 4, appearProb: '11.0452%', winProb: '99.07%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '15.35%', avgGames: '2.96G', badge: '✨ 5등+ 99.1% · 4등 15.4%', highlight: 'emerald' },
+        { hits: 3, appearProb: '27.3501%', winProb: '63.63%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '0.88G', badge: '⭐ 5등 커버리지 63.6%', highlight: 'emerald' },
+        { hits: 2, appearProb: '59.3256%', winProb: '0.00%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '0.00G', badge: '2개 이하 일치 시 당첨 없음', highlight: 'none' }
     ]
 };
 
@@ -313,8 +313,8 @@ function ensureWinProbModalInDOM() {
                                 <span class="win-prob-title-badge"><i class="fa-solid fa-bullseye"></i> 코어 17수 · 30게임 휠 확률 분석</span>
                                 <span class="win-prob-sample-badge" id="winProbSampleBadge">적중 개수별 당첨확률표</span>
                             </div>
-                            <h3 class="win-prob-title">핵심 코어(6수) · 보조 코어(10수) 맞춘 번호별 당첨확률</h3>
-                            <p class="win-prob-subtitle">핵심 코어 6자리와 보조 코어 10자리에서 맞춘 번호 개수에 따른 1~5등 당첨 확률 및 기대 당첨 게임수</p>
+                            <h3 class="win-prob-title">핵심 코어(7수) · 보조 코어(10수) 맞춘 번호별 당첨확률</h3>
+                            <p class="win-prob-subtitle">핵심 코어 7자리와 보조 코어 10자리에서 맞춘 번호 개수에 따른 1~5등 당첨 확률 및 기대 당첨 게임수</p>
                         </div>
                     </div>
                     <button type="button" class="win-prob-close-btn" onclick="window.closeWinProbComparisonModal()" aria-label="닫기">&times;</button>
@@ -737,11 +737,11 @@ export function renderWinProbModalContent(tabId = 'core') {
                 </div>
             </div>
 
-            <!-- 3. 표 1: 핵심 코어 6수 맞춘 개수별 당첨확률 -->
+            <!-- 3. 표 1: 핵심 코어 7수 맞춘 개수별 당첨확률 -->
             <div class="win-prob-table-wrap">
                 <div class="win-prob-table-title-row">
-                    <h4 class="win-prob-section-title"><i class="fa-solid fa-star" style="color: #fbbf24;"></i> 1. 핵심 코어 6수 맞춘 개수별 당첨확률 (올라운더 1 #1번 조합 직결)</h4>
-                    <span class="win-prob-target-tag">6수 전원 적중 시 1등 100%</span>
+                    <h4 class="win-prob-section-title"><i class="fa-solid fa-star" style="color: #fbbf24;"></i> 1. 핵심 코어 7수 맞춘 개수별 당첨확률 (올라운더 1 7C6 전체 직결)</h4>
+                    <span class="win-prob-target-tag">핵심 7수 내 6수 적중 시 1등 100%</span>
                 </div>
                 <div class="win-prob-responsive-table">
                     <table class="win-prob-table">
@@ -785,17 +785,17 @@ export function renderWinProbModalContent(tabId = 'core') {
                 </div>
             </div>
 
-            <!-- 5. 표 3: 핵심 6 + 보조 10 = 전체 16수 통합 적중 개수별 당첨확률 -->
+            <!-- 5. 표 3: 핵심 7 + 보조 10 = 전체 17수 통합 적중 개수별 당첨확률 -->
             <div class="win-prob-table-wrap">
                 <div class="win-prob-table-title-row">
-                    <h4 class="win-prob-section-title"><i class="fa-solid fa-layer-group" style="color: #10b981;"></i> 3. 전체 16수 풀 (핵심 6 + 보조 10) 합산 적중 개수별 당첨확률</h4>
-                    <span class="win-prob-target-tag">합계 4개+ 적중 시 100% 당첨</span>
+                    <h4 class="win-prob-section-title"><i class="fa-solid fa-layer-group" style="color: #10b981;"></i> 3. 전체 17수 풀 (핵심 7 + 보조 10) 합산 적중 개수별 당첨확률</h4>
+                    <span class="win-prob-target-tag">합계 4개+ 적중 시 99.1% 당첨</span>
                 </div>
                 <div class="win-prob-responsive-table">
                     <table class="win-prob-table">
                         <thead>
                             <tr>
-                                <th>16수 합산 적중</th>
+                                <th>17수 합산 적중</th>
                                 <th>총 당첨률(5등+)</th>
                                 <th>1등 확률</th>
                                 <th>2등 이상</th>

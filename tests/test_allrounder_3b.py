@@ -130,8 +130,8 @@ class TestAllRounder3BUpgrade(unittest.TestCase):
                 const pool1252 = new Set(window.computeAbsoluteTop10Combinations(false, 1252, 'v4', true, 'master').flatMap(c => c.numbers));
 
                 return {
-                    r1250IsLegacy: !v4_1250[0].name.includes('16수 초압축'),
-                    r1251Is3B: v4_1251[0].name.includes('16수 초압축') && v3_1251[0].name.includes('16수 초압축') && ar3_1251.name.includes('16수 초압축'),
+                    r1250IsLegacy: !v4_1250[0].name.includes('17수 초압축'),
+                    r1251Is3B: v4_1251[0].name.includes('17수 초압축') && v3_1251[0].name.includes('17수 초압축') && ar3_1251.name.includes('17수 초압축'),
                     poolSize: pool.size,
                     uniqueCount: uniqGames.size,
                     g1250,
@@ -164,7 +164,7 @@ class TestAllRounder3BUpgrade(unittest.TestCase):
                         const html = document.getElementById('winProbModalContent')?.innerHTML || '';
                         const sim6 = window.evaluateConditionalCoreHitScenario(6, 0, 'none');
                         window.closeWinProbComparisonModal();
-                        return html.includes('핵심 코어 6수 맞춘 개수별 당첨확률') && html.includes('보조 코어 10수 맞춘 개수별 당첨확률') && sim6.rankAtLeastProbs[1] >= 40 && sim6.rankAtLeastProbs[3] === 100;
+                        return html.includes('핵심 코어 7수 맞춘 개수별 당첨확률') && html.includes('보조 코어 10수 맞춘 개수별 당첨확률') && sim6.rankAtLeastProbs[1] === 100 && sim6.rankAtLeastProbs[3] === 100;
                     })(),
                     walkForward3BParity: (() => {
                         const cache = window.buildWalkForwardCore3BScoreCache(1252);

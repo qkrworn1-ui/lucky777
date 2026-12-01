@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.11.30.1537 - BUILD_DATE: 2026-11-30] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.01.1320 - BUILD_DATE: 2026-12-01] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.11.30.1537)
+ * Lucky777 Smart Bundle (v2026.12.01.1320)
  */
 
 
@@ -22771,6 +22771,7 @@ function hasConfirmedLedgerForRound(userId, roundNum) {
 function isRound1251UpgradePending(snap, roundNum, userId) {
     const r = Number(roundNum);
     if ((r !== 1251 && r < 1253) || !snap || typeof snap !== 'object') return false;
+    if (r >= 1253 && state.mergedHistory && state.mergedHistory[r]) return false;
     if (snap.algoRevision === ALGO_REVISION_3B) return false;
     if (hasConfirmedLedgerForRound(userId, r)) return false;
     return true;
@@ -23612,9 +23613,9 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
     const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
     const poolStr = pool16.join(',');
     const makeCombo = (nums, packIdx, idxInPack) => {
-        const isAnchorSlot = (packIdx === 1 && idxInPack === 0);
         const slotIdx = (packIdx - 1) * 10 + idxInPack;
         const slotCoreCnt = _PLAN_A_CORE_SLOTS_3B[slotIdx];
+        const isAnchorSlot = (packIdx === 1 && slotCoreCnt === 6);
         const isSup6Slot = (slotCoreCnt === 0);
         const isHighCoreSlot = (slotCoreCnt >= 4 && !isAnchorSlot);
         const slotSplitLabel = `핵심${slotCoreCnt}+보조${6 - slotCoreCnt}`;
@@ -23627,9 +23628,9 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
                     isDirectTop6: isAnchorSlot,
                     isSup6Slot,
                     slotCoreCnt,
-                    name: isAnchorSlot ? `TOP6 직결 휠` : `올라운더 1 휠 (${slotSplitLabel})`,
+                    name: isAnchorSlot ? `핵심7 직결 휠 #${idxInPack + 1}` : `올라운더 1 휠 (${slotSplitLabel})`,
                     numbers: nums,
-                    meta: { name: isAnchorSlot ? `TOP 6 핵심 앵커 직결 휠 (올라운더 1)` : `16수 초압축 폭발 휠 (${slotSplitLabel} · 올라운더 1)` }
+                    meta: { name: isAnchorSlot ? `핵심 7수 1등 100% 직결 휠 #${idxInPack + 1} (올라운더 1)` : `17수 초압축 폭발 휠 (${slotSplitLabel} · 올라운더 1)` }
                 };
             }
             if (packIdx === 2) {
@@ -23640,7 +23641,7 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
                     slotCoreCnt,
                     name: `올라운더 2 EV 휠 (${slotSplitLabel})`,
                     numbers: nums,
-                    meta: { name: `16수 초압축 EV 휠 (${slotSplitLabel} · 올라운더 2)` }
+                    meta: { name: `17수 초압축 EV 휠 (${slotSplitLabel} · 올라운더 2)` }
                 };
             }
             return {
@@ -23650,7 +23651,7 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
                 slotCoreCnt,
                 name: isSup6Slot ? `올라운더 3 보조6수 1등슬롯` : `올라운더 3 완성 휠 (${slotSplitLabel})`,
                 numbers: nums,
-                meta: { name: isSup6Slot ? `올라운더 3: 보조 6수 직결 1등 포획 휠 (16수 초압축 #${idxInPack + 1})` : `올라운더 3: 16수 초압축 완성 휠 (${slotSplitLabel} #${idxInPack + 1})` }
+                meta: { name: isSup6Slot ? `올라운더 3: 보조 6수 직결 1등 포획 휠 (17수 초압축 #${idxInPack + 1})` : `올라운더 3: 17수 초압축 완성 휠 (${slotSplitLabel} #${idxInPack + 1})` }
             };
         }
 
@@ -23661,33 +23662,31 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
         stats.acValue = ac;
         stats.evMultiplier = Number(evMult.toFixed(2));
         const numReasons = nums.map(n => isAnchorSlot
-            ? `${n}번: 최핵심 앵커 TOP 6([${top6Anchors.join(',')}]) 직결 편입 수`
-            : (isSup6Slot
-                ? `${n}번: 보조 코어 10수([${support10.join(',')}]) 단독 1등 포획 슬롯 편입 수`
-                : `${n}번: Plan A ${slotSplitLabel} 쿼터 기반 16수 압축 풀([${poolStr}]) 코어 휠링`));
+            ? `${n}번: 핵심 앵커 7수([${top7Anchors.join(',')}]) 7C6 직결 편입 수`
+            : `${n}번: ${slotSplitLabel} 쿼터 기반 17수 압축 풀([${poolStr}]) 코어 휠링`);
 
         if (packIdx === 1) {
             return {
                 id: `V4-G1-${idxInPack + 1}`,
-                name: isAnchorSlot ? `[올라운더] 16수 초압축 TOP6 코어 직결 휠` : `[올라운더] 16수 초압축 다중·고액 휠 (${slotSplitLabel})`,
+                name: isAnchorSlot ? `[올라운더] 17수 초압축 핵심7 직결 휠 #${idxInPack + 1}` : `[올라운더] 17수 초압축 다중·고액 휠 (${slotSplitLabel})`,
                 numbers: nums,
                 stats,
                 meta: {
-                    rankBadge: isAnchorSlot ? `TOP6 직결 1` : (isHighCoreSlot ? `고핵심 ${slotSplitLabel}` : `16-WHEEL ${idxInPack + 1}`),
+                    rankBadge: isAnchorSlot ? `핵심7 직결 ${idxInPack + 1}` : (isHighCoreSlot ? `고핵심 ${slotSplitLabel}` : `17-WHEEL ${idxInPack + 1}`),
                     rankClass: idxInPack < 4 ? 'top-1-badge' : (idxInPack < 7 ? 'top-4-badge' : 'badge-v3-engine'),
                     badgeClass: idxInPack < 4 ? 'strategy-a' : 'strategy-b',
-                    name: isAnchorSlot ? `TOP 6 핵심 앵커 직결 휠 (올라운더 1)` : `16수 초압축 폭발 휠 (${slotSplitLabel} · 올라운더 1)`,
+                    name: isAnchorSlot ? `핵심 7수 1등 100% 직결 휠 #${idxInPack + 1} (올라운더 1)` : `17수 초압축 폭발 휠 (${slotSplitLabel} · 올라운더 1)`,
                     tag: isAnchorSlot
-                        ? `TOP6 직결 | 16수 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`
-                        : `${slotSplitLabel} | 16수 코어 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`,
+                        ? `핵심7 직결 | 17수 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`
+                        : `${slotSplitLabel} | 17수 코어 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`,
                     desc: isAnchorSlot
-                        ? `최핵심 앵커 TOP 6([${top6Anchors.join(', ')}]) 조합을 그대로 1번 슬롯에 직결 편입해 6수 전원 적중 시 1등, 5수+보너스(TOP6 내) 적중 시 2등을 100% 보장합니다.`
-                        : `Plan A 고핵심 쿼터(${slotSplitLabel})에 맞춰 핵심 5+1/4+2 1등 사각지대 없이 16수 풀 내부 다중·고액 당첨을 포획합니다.`,
-                    lawName: isAnchorSlot ? '3안-B: 최핵심 앵커 TOP 6 1등·2등 직결 슬롯' : `Plan A 고핵심 쿼터 커버링 휠 (${slotSplitLabel})`,
+                        ? `핵심 앵커 7수([${top7Anchors.join(', ')}])의 7C6=7조합 전체를 직결 편입해 핵심 7수 내 6수 적중 시 1등 100% + 2·3등 6게임을 동시 보장합니다.`
+                        : `핵심+보조 혼합 쿼터(${slotSplitLabel})에 맞춰 17수 풀 내부 다중·고액 당첨을 포획합니다.`,
+                    lawName: isAnchorSlot ? '핵심 앵커 7수 7C6 1등 100% 직결 슬롯' : `17수 고핵심 쿼터 커버링 휠 (${slotSplitLabel})`,
                     probRationale: isAnchorSlot
-                        ? 'TOP 6 코어 6자리 전원 적중 시 1등, 5수+보너스(TOP 6 내) 적중 시 2등, 5수 적중 시 3등 확정 구조'
-                        : `핵심 5+1 적중 시 1등 3.33%, 핵심 4+2 적중 시 1등 0.44% · 3등+ 33.6% 커버 구조`,
-                    targetBenefit: isAnchorSlot ? 'TOP 6 핵심 코어 적중 시 1등·2등 무누락 직결 포획' : '고핵심(5+1/4+2) 1등 직결 보강 및 3·4등 동시 포획',
+                        ? '핵심 7수 중 6수 적중 시 1등 100%(1G)+2·3등(6G), 5수 적중 시 3등(2G)+4등(5G), 4수 적중 시 4등(3G)+5등(4G) 확정 구조'
+                        : `핵심 4+보조 2 적중 시 4등+ 100%, 17수 내 4수 적중 시 99.1% 커버 구조`,
+                    targetBenefit: isAnchorSlot ? '핵심 7수 적중 시 1등·다중당첨 무누락 직결 포획' : '고핵심(4+2) 1등·3등 보강 및 4·5등 동시 포획',
                     numReasons
                 }
             };
@@ -23695,7 +23694,7 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
         if (packIdx === 2) {
             return {
                 id: `V4.2-G1-${idxInPack + 1}`,
-                name: `[올라운더 2] 16수 초압축 EV 휠 (${slotSplitLabel})`,
+                name: `[올라운더 2] 17수 초압축 EV 휠 (${slotSplitLabel})`,
                 customLabel: `올라운더2-${alphabet[idxInPack] || (idxInPack + 1)}`,
                 numbers: nums,
                 stats,
@@ -23703,33 +23702,31 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
                     rankBadge: `중심커버 ${slotSplitLabel}`,
                     rankClass: 'top-4-badge',
                     badgeClass: 'strategy-b',
-                    name: `16수 초압축 EV 휠 (${slotSplitLabel} · 올라운더 2)`,
-                    tag: `${slotSplitLabel} | 16수 코어 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`,
+                    name: `17수 초압축 EV 휠 (${slotSplitLabel} · 올라운더 2)`,
+                    tag: `${slotSplitLabel} | 17수 코어 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`,
                     desc: `가장 빈도가 높은 중심 혼합 비율(${slotSplitLabel})에 배치되어 3·4·5등 다중당첨과 비인기 고액 기대값을 극대화합니다.`,
-                    lawName: `Plan A 중심 혼합 커버링 휠 (${slotSplitLabel})`,
+                    lawName: `중심 혼합 커버링 휠 (${slotSplitLabel})`,
                     probRationale: '핵심 2~3개 + 보조 3~4개 최빈 혼합 당첨 구간 집중 커버.',
-                    targetBenefit: '16수 풀 적중 시 다중·고액 당첨 폭발 시너지',
+                    targetBenefit: '17수 풀 적중 시 다중·고액 당첨 폭발 시너지',
                     numReasons
                 }
             };
         }
         return {
             id: `AR3-${idxInPack + 1}`,
-            name: isSup6Slot ? `[올라운더 3] 16수 초압축 보조6수 직결 휠 #${idxInPack + 1}` : `[올라운더 3] 16수 초압축 완성 휠 (${slotSplitLabel}) #${idxInPack + 1}`,
+            name: `[올라운더 3] 17수 초압축 완성 휠 (${slotSplitLabel}) #${idxInPack + 1}`,
             numbers: nums,
             stats,
             meta: {
-                rankBadge: isSup6Slot ? `보조6 1등슬롯` : `AR3 ${slotSplitLabel}`,
+                rankBadge: `AR3 ${slotSplitLabel}`,
                 rankClass: idxInPack >= 7 ? 'top-1-badge' : (idxInPack < 4 ? 'top-1-badge' : 'top-4-badge'),
                 badgeClass: idxInPack >= 7 ? 'strategy-a' : 'strategy-b',
-                name: isSup6Slot ? `올라운더 3: 보조 6수 1등 포획 휠 (16수 초압축 #${idxInPack + 1})` : `올라운더 3: 16수 초압축 완성 휠 (${slotSplitLabel} #${idxInPack + 1})`,
-                tag: isSup6Slot ? `보조6 전용 | 1등 1.43%·3등+ 44.4% | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x` : `${slotSplitLabel} | 16수 30G 완결 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`,
-                desc: isSup6Slot
-                    ? `보조 코어 10수([${support10.join(', ')}])에서만 6자리를 조합하는 Plan A 전용 3슬롯 중 하나로, 보조 10수 내 1등 번호 6개 전원 포함 시 1등(1.43%)·3등+(44.4%)를 직접 포획합니다.`
-                    : `올라운더 1·2의 잔여 4수·3수 커버 빈틈을 메우고 보조 확장 슬롯(${slotSplitLabel})을 완성합니다.`,
-                lawName: isSup6Slot ? 'Plan A: 보조 10수 단독 1등 포획 3슬롯' : `Plan A: 16수 30게임 커버링 완결 (${slotSplitLabel})`,
-                probRationale: isSup6Slot ? '보조 10수 6개 전원 적중 시 1등 1.43%, 3등 이상 44.4%, 4등 이상 100% 달성 슬롯.' : '16수 풀 내 번호 균등 배치 및 고액 EV 스코어링 완결.',
-                targetBenefit: isSup6Slot ? '핵심 코어 미포함 회차에서도 보조 10수만으로 1등 직접 포획' : '올라운더 1·2·3 통합 7분할 1등·다중 당첨 완성',
+                name: `올라운더 3: 17수 초압축 완성 휠 (${slotSplitLabel} #${idxInPack + 1})`,
+                tag: `${slotSplitLabel} | 17수 30G 완결 | 합 ${sum} | AC ${ac} | EV ${evMult.toFixed(2)}x`,
+                desc: `올라운더 1·2의 잔여 4수·3수 커버 빈틈을 메우고 보조 확장 슬롯(${slotSplitLabel})을 완성합니다.`,
+                lawName: `17수 30게임 커버링 완결 (${slotSplitLabel})`,
+                probRationale: '17수 풀 내 번호 균등 배치 및 고액 EV 스코어링 완결.',
+                targetBenefit: '올라운더 1·2·3 통합 1등·다중 당첨 완성',
                 numReasons
             }
         };
@@ -52866,29 +52863,29 @@ let _simBonusLocation = 'none'; // 'none' | 'core' | 'support'
 
 const CORE_HIT_PROB_DATA = {
     core6: [
-        { hits: 6, appearProb: '0.00001%', winProb: '100.00%', r1: '100.00%', r2p: '100.00%', r3p: '100.00%', r4p: '100.00%', avgGames: '9.00G', badge: '👑 1등 100% 직결 (#1 조합)', highlight: 'gold' },
-        { hits: 5, appearProb: '0.0029%', winProb: '100.00%', r1: '3.33% (보조1일치)', r2p: '2.53% (코어내 보너스 100%)', r3p: '100.00%', r4p: '100.00%', avgGames: '6.47G', badge: '🥇 1등 3.33% · 3등+ 100% · 보너스시 2등', highlight: 'gold' },
-        { hits: 4, appearProb: '0.1365%', winProb: '100.00%', r1: '0.44% (보조2일치)', r2p: '0.01%', r3p: '33.60%', r4p: '100.00%', avgGames: '4.75G', badge: '✨ 1등 0.44% · 4등+ 100% 확정', highlight: 'emerald' },
-        { hits: 3, appearProb: '2.2441%', winProb: '100.00%', r1: '0.00%', r2p: '0.03%', r3p: '0.62%', r4p: '16.91%', avgGames: '3.48G', badge: '⭐ 5등 이상 100% 확정', highlight: 'emerald' },
-        { hits: 2, appearProb: '15.1474%', winProb: '61.70%', r1: '0.00%', r2p: '0.00%', r3p: '0.23%', r4p: '9.52%', avgGames: '1.50G', badge: '보조 1+개 합산 시 당첨', highlight: 'none' },
-        { hits: 1, appearProb: '42.4127%', winProb: '33.91%', r1: '0.00%', r2p: '0.00%', r3p: '0.03%', r4p: '3.24%', avgGames: '0.71G', badge: '보조 2+개 합산 시 당첨', highlight: 'none' },
-        { hits: 0, appearProb: '40.0565%', winProb: '14.06%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.77%', avgGames: '0.24G', badge: '보조 3+개 단독 방어 시 당첨', highlight: 'none' }
+        { hits: 6, appearProb: '0.0001%', winProb: '100.00%', r1: '100.00%', r2p: '100.00%', r3p: '100.00%', r4p: '100.00%', avgGames: '14.57G', badge: '👑 1등 100% + 2·3등 6G 직결 (7C6)', highlight: 'gold' },
+        { hits: 5, appearProb: '0.0098%', winProb: '100.00%', r1: '0.00%', r2p: '0.07%', r3p: '100.00%', r4p: '100.00%', avgGames: '12.22G', badge: '🥇 3등+ 100%(2G) · 4등+ 100%(5G)', highlight: 'gold' },
+        { hits: 4, appearProb: '0.3021%', winProb: '100.00%', r1: '0.00%', r2p: '0.03%', r3p: '1.38%', r4p: '100.00%', avgGames: '10.41G', badge: '✨ 4등+ 100%(3G) · 5등 4G 확정', highlight: 'emerald' },
+        { hits: 3, appearProb: '3.6250%', winProb: '100.00%', r1: '0.00%', r2p: '0.01%', r3p: '0.49%', r4p: '16.09%', avgGames: '5.98G', badge: '⭐ 5등 이상 100% (4G+) 확정', highlight: 'emerald' },
+        { hits: 2, appearProb: '19.0314%', winProb: '55.90%', r1: '0.00%', r2p: '0.01%', r3p: '0.15%', r4p: '5.94%', avgGames: '1.05G', badge: '보조 1+개 합산 시 당첨', highlight: 'none' },
+        { hits: 1, appearProb: '43.1377%', winProb: '28.04%', r1: '0.00%', r2p: '0.00%', r3p: '0.04%', r4p: '1.88%', avgGames: '0.45G', badge: '보조 2+개 합산 시 당첨', highlight: 'none' },
+        { hits: 0, appearProb: '33.8939%', winProb: '11.40%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.59%', avgGames: '0.18G', badge: '보조 3+개 단독 방어 시 당첨', highlight: 'none' }
     ],
     support10: [
-        { hits: 6, appearProb: '0.0026%', winProb: '100.00%', r3p: '44.40%', r4p: '100.00%', avgGames: '12.18G', badge: '🏆 1등 1.43%(3슬롯) · 3등+ 44.4% · 4등+ 100%', highlight: 'gold' },
-        { hits: 5, appearProb: '0.1083%', winProb: '100.00%', r3p: '6.62%', r4p: '79.36%', avgGames: '8.13G', badge: '🔥 4등+ 79.4% · 평균 8.1G 동시당첨', highlight: 'gold' },
-        { hits: 4, appearProb: '1.5341%', winProb: '100.00%', r3p: '1.65%', r4p: '42.56%', avgGames: '4.87G', badge: '✨ 5등+ 100% · 4등+ 42.6%', highlight: 'emerald' },
-        { hits: 3, appearProb: '9.6427%', winProb: '91.70%', r3p: '0.43%', r4p: '15.62%', avgGames: '2.45G', badge: '⭐ 5등 방어 91.7% (2.45G)', highlight: 'emerald' },
-        { hits: 2, appearProb: '28.9280%', winProb: '48.95%', r3p: '0.01%', r4p: '3.81%', avgGames: '0.95G', badge: '핵심 1+개 합산 시 당첨', highlight: 'none' },
-        { hits: 1, appearProb: '39.8563%', winProb: '15.75%', r3p: '0.00%', r4p: '0.39%', avgGames: '0.26G', badge: '핵심 2+개 합산 시 당첨', highlight: 'none' },
-        { hits: 0, appearProb: '19.9282%', winProb: '4.89%', r3p: '0.01%', r4p: '0.44%', avgGames: '0.07G', badge: '핵심 3+개 단독 적중 시 당첨', highlight: 'none' }
+        { hits: 6, appearProb: '0.0026%', winProb: '100.00%', r3p: '9.18%', r4p: '90.88%', avgGames: '7.92G', badge: '🏆 4등+ 90.9% · 평균 7.9G 동시당첨', highlight: 'gold' },
+        { hits: 5, appearProb: '0.1083%', winProb: '100.00%', r3p: '4.09%', r4p: '62.18%', avgGames: '5.38G', badge: '🔥 4등+ 62.2% · 평균 5.4G 동시당첨', highlight: 'gold' },
+        { hits: 4, appearProb: '1.5341%', winProb: '98.45%', r3p: '1.47%', r4p: '30.63%', avgGames: '3.30G', badge: '✨ 5등+ 98.5% · 4등+ 30.6%', highlight: 'emerald' },
+        { hits: 3, appearProb: '9.6427%', winProb: '79.89%', r3p: '0.30%', r4p: '11.54%', avgGames: '1.75G', badge: '⭐ 5등 방어 79.9% (1.75G)', highlight: 'emerald' },
+        { hits: 2, appearProb: '28.9280%', winProb: '45.25%', r3p: '0.05%', r4p: '3.35%', avgGames: '0.82G', badge: '핵심 1+개 합산 시 당첨', highlight: 'none' },
+        { hits: 1, appearProb: '39.8563%', winProb: '17.54%', r3p: '0.01%', r4p: '0.61%', avgGames: '0.40G', badge: '핵심 2+개 합산 시 당첨', highlight: 'none' },
+        { hits: 0, appearProb: '19.9282%', winProb: '7.85%', r3p: '0.01%', r4p: '0.79%', avgGames: '0.39G', badge: '핵심 3+개 단독 적중 시 당첨', highlight: 'none' }
     ],
     pool16: [
-        { hits: 6, appearProb: '0.0983%', winProb: '100.00%', r1: '0.375%', r2p: '1.01%', r3p: '22.85%', r4p: '99.79%', avgGames: '11.75G', badge: '👑 4등+ 99.8% · 3등+ 22.9% · 평균 11.8G', highlight: 'gold' },
-        { hits: 5, appearProb: '1.5552%', winProb: '100.00%', r1: '0.00%', r2p: '0.10%', r3p: '4.16%', r4p: '80.52%', avgGames: '7.25G', badge: '🔥 4등+ 80.5% · 평균 7.3G', highlight: 'gold' },
-        { hits: 4, appearProb: '9.0720%', winProb: '100.00%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '25.16%', avgGames: '3.54G', badge: '✨ 5등+ 100% 보장 · 4등 25.2%', highlight: 'emerald' },
-        { hits: 3, appearProb: '25.1225%', winProb: '84.38%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '1.07G', badge: '⭐ 5등 커버리지 84.4%', highlight: 'emerald' },
-        { hits: 2, appearProb: '34.9920%', winProb: '0.00%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '0.00G', badge: '2개 이하 일치 시 당첨 없음', highlight: 'none' }
+        { hits: 6, appearProb: '0.1519%', winProb: '100.00%', r1: '0.31%', r2p: '0.57%', r3p: '13.82%', r4p: '94.93%', avgGames: '10.17G', badge: '👑 4등+ 94.9% · 3등+ 13.8% · 평균 10.2G', highlight: 'gold' },
+        { hits: 5, appearProb: '2.1272%', winProb: '100.00%', r1: '0.00%', r2p: '0.07%', r3p: '2.38%', r4p: '60.47%', avgGames: '6.13G', badge: '🔥 4등+ 60.5% · 평균 6.1G', highlight: 'gold' },
+        { hits: 4, appearProb: '11.0452%', winProb: '99.07%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '15.35%', avgGames: '2.96G', badge: '✨ 5등+ 99.1% · 4등 15.4%', highlight: 'emerald' },
+        { hits: 3, appearProb: '27.3501%', winProb: '63.63%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '0.88G', badge: '⭐ 5등 커버리지 63.6%', highlight: 'emerald' },
+        { hits: 2, appearProb: '59.3256%', winProb: '0.00%', r1: '0.00%', r2p: '0.00%', r3p: '0.00%', r4p: '0.00%', avgGames: '0.00G', badge: '2개 이하 일치 시 당첨 없음', highlight: 'none' }
     ]
 };
 
@@ -53165,8 +53162,8 @@ function ensureWinProbModalInDOM() {
                                 <span class="win-prob-title-badge"><i class="fa-solid fa-bullseye"></i> 코어 17수 · 30게임 휠 확률 분석</span>
                                 <span class="win-prob-sample-badge" id="winProbSampleBadge">적중 개수별 당첨확률표</span>
                             </div>
-                            <h3 class="win-prob-title">핵심 코어(6수) · 보조 코어(10수) 맞춘 번호별 당첨확률</h3>
-                            <p class="win-prob-subtitle">핵심 코어 6자리와 보조 코어 10자리에서 맞춘 번호 개수에 따른 1~5등 당첨 확률 및 기대 당첨 게임수</p>
+                            <h3 class="win-prob-title">핵심 코어(7수) · 보조 코어(10수) 맞춘 번호별 당첨확률</h3>
+                            <p class="win-prob-subtitle">핵심 코어 7자리와 보조 코어 10자리에서 맞춘 번호 개수에 따른 1~5등 당첨 확률 및 기대 당첨 게임수</p>
                         </div>
                     </div>
                     <button type="button" class="win-prob-close-btn" onclick="window.closeWinProbComparisonModal()" aria-label="닫기">&times;</button>
@@ -53589,11 +53586,11 @@ function renderWinProbModalContent(tabId = 'core') {
                 </div>
             </div>
 
-            <!-- 3. 표 1: 핵심 코어 6수 맞춘 개수별 당첨확률 -->
+            <!-- 3. 표 1: 핵심 코어 7수 맞춘 개수별 당첨확률 -->
             <div class="win-prob-table-wrap">
                 <div class="win-prob-table-title-row">
-                    <h4 class="win-prob-section-title"><i class="fa-solid fa-star" style="color: #fbbf24;"></i> 1. 핵심 코어 6수 맞춘 개수별 당첨확률 (올라운더 1 #1번 조합 직결)</h4>
-                    <span class="win-prob-target-tag">6수 전원 적중 시 1등 100%</span>
+                    <h4 class="win-prob-section-title"><i class="fa-solid fa-star" style="color: #fbbf24;"></i> 1. 핵심 코어 7수 맞춘 개수별 당첨확률 (올라운더 1 7C6 전체 직결)</h4>
+                    <span class="win-prob-target-tag">핵심 7수 내 6수 적중 시 1등 100%</span>
                 </div>
                 <div class="win-prob-responsive-table">
                     <table class="win-prob-table">
@@ -53637,17 +53634,17 @@ function renderWinProbModalContent(tabId = 'core') {
                 </div>
             </div>
 
-            <!-- 5. 표 3: 핵심 6 + 보조 10 = 전체 16수 통합 적중 개수별 당첨확률 -->
+            <!-- 5. 표 3: 핵심 7 + 보조 10 = 전체 17수 통합 적중 개수별 당첨확률 -->
             <div class="win-prob-table-wrap">
                 <div class="win-prob-table-title-row">
-                    <h4 class="win-prob-section-title"><i class="fa-solid fa-layer-group" style="color: #10b981;"></i> 3. 전체 16수 풀 (핵심 6 + 보조 10) 합산 적중 개수별 당첨확률</h4>
-                    <span class="win-prob-target-tag">합계 4개+ 적중 시 100% 당첨</span>
+                    <h4 class="win-prob-section-title"><i class="fa-solid fa-layer-group" style="color: #10b981;"></i> 3. 전체 17수 풀 (핵심 7 + 보조 10) 합산 적중 개수별 당첨확률</h4>
+                    <span class="win-prob-target-tag">합계 4개+ 적중 시 99.1% 당첨</span>
                 </div>
                 <div class="win-prob-responsive-table">
                     <table class="win-prob-table">
                         <thead>
                             <tr>
-                                <th>16수 합산 적중</th>
+                                <th>17수 합산 적중</th>
                                 <th>총 당첨률(5등+)</th>
                                 <th>1등 확률</th>
                                 <th>2등 이상</th>
