@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.01.1413",
+  "version": "v2026.12.01.1422",
   "buildDate": "2026-12-01",
-  "description": "feat: real-time simulation total prize and ROI live display",
-  "buildTimestamp": "2026-12-01T14:13:16.832662",
+  "description": "fix: exact won display on simLiveTotalPrize telemetry card",
+  "buildTimestamp": "2026-12-01T14:22:41.009347",
   "buildHistory": [
-    {
-      "version": "v2026.11.18.1515",
-      "buildDate": "2026-11-18",
-      "buildTime": "15:15",
-      "buildDateTime": "2026-11-18 15:15",
-      "buildTimestamp": "2026-11-18T15:15:25.796584",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
     {
       "version": "v2026.11.18.1546",
       "buildDate": "2026-11-18",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-01 14:13",
       "buildTimestamp": "2026-12-01T14:13:16.832662",
       "description": "feat: real-time simulation total prize and ROI live display"
+    },
+    {
+      "version": "v2026.12.01.1422",
+      "buildDate": "2026-12-01",
+      "buildTime": "14:22",
+      "buildDateTime": "2026-12-01 14:22",
+      "buildTimestamp": "2026-12-01T14:22:41.009347",
+      "description": "fix: exact won display on simLiveTotalPrize telemetry card"
     }
   ],
-  "buildTime": "14:13",
-  "buildDateTime": "2026-12-01 14:13"
+  "buildTime": "14:22",
+  "buildDateTime": "2026-12-01 14:22"
 }

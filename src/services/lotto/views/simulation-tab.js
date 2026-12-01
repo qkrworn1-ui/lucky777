@@ -1616,17 +1616,20 @@ export async function runRealHistoricalSimulation() {
             if (liveC4) liveC4.textContent = live4th.toLocaleString();
             if (liveC5) liveC5.textContent = live5th.toLocaleString();
 
-            const prizeFmt = (livePrize >= 100000000) 
-                ? `${(livePrize / 100000000).toFixed(1)}억 원`
-                : `${livePrize.toLocaleString()} 원`;
-            if (livePrizeEl) livePrizeEl.textContent = prizeFmt;
+            if (livePrizeEl) {
+                livePrizeEl.textContent = `${livePrize.toLocaleString()} 원`;
+                if (livePrize > prevChunkPrize) {
+                    livePrizeEl.style.textShadow = '0 0 10px rgba(254, 240, 138, 0.85)';
+                } else {
+                    livePrizeEl.style.textShadow = '';
+                }
+            }
 
             const gamesPerR = ((cfg.includeV4 ? 10 : 0) + (cfg.includeV3 ? 10 : 0) + cfg.selectedExtraPacks.length * 10);
             const userMul = (effectiveTarget === '__ALL__') ? ((state.allRegisteredUsersList && state.allRegisteredUsersList.length) || 1) : 1;
             const totalInvested = processed * gamesPerR * userMul * 1000;
-            const currentRoi = totalInvested > 0 ? ((livePrize / totalInvested) * 100).toFixed(0) : 0;
             const currentRoiDec = totalInvested > 0 ? ((livePrize / totalInvested) * 100).toFixed(1) : '0.0';
-            if (liveRoiEl) liveRoiEl.textContent = `ROI +${Number(currentRoi).toLocaleString()}%`;
+            if (liveRoiEl) liveRoiEl.textContent = `ROI ${Number(currentRoiDec).toLocaleString()}%`;
 
             // ⚡ 실시간 총당첨금액 · 투자금 · ROI · 누적 적중수 즉시 반영
             const liveTotalHits = live1st + live2nd + live3rd + live4th + live5th;
