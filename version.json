@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.04.1032",
+  "version": "v2026.12.04.1036",
   "buildDate": "2026-12-04",
-  "description": "chore: remove Toto menu cards and permission toggles from index.html",
-  "buildTimestamp": "2026-12-04T10:32:09.873308",
+  "description": "feat: smartphone-first bottom navigation bar and simplified mobile UI",
+  "buildTimestamp": "2026-12-04T10:36:57.758481",
   "buildHistory": [
-    {
-      "version": "v2026.11.18.1713",
-      "buildDate": "2026-11-18",
-      "buildTime": "17:13",
-      "buildDateTime": "2026-11-18 17:13",
-      "buildTimestamp": "2026-11-18T17:13:31.440396",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
     {
       "version": "v2026.11.18.1816",
       "buildDate": "2026-11-18",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-04 10:32",
       "buildTimestamp": "2026-12-04T10:32:09.873308",
       "description": "chore: remove Toto menu cards and permission toggles from index.html"
+    },
+    {
+      "version": "v2026.12.04.1036",
+      "buildDate": "2026-12-04",
+      "buildTime": "10:36",
+      "buildDateTime": "2026-12-04 10:36",
+      "buildTimestamp": "2026-12-04T10:36:57.758481",
+      "description": "feat: smartphone-first bottom navigation bar and simplified mobile UI"
     }
   ],
-  "buildTime": "10:32",
-  "buildDateTime": "2026-12-04 10:32"
+  "buildTime": "10:36",
+  "buildDateTime": "2026-12-04 10:36"
 }

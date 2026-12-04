@@ -27293,6 +27293,100 @@ html.theme-light #appTopFixedShell #latestDrawBanner .prize-amount-3 {
     color: #c2410c !important;
 }
 
+/* ============================================================================
+   📱 스마트폰 전용 심플 하단 내비게이션 & 모바일 카드 정돈 (768px 이하)
+   ============================================================================ */
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 950;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+        background: rgba(11, 16, 28, 0.94);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    html[data-theme="light"] .mobile-bottom-nav,
+    html.theme-light .mobile-bottom-nav {
+        background: rgba(255, 255, 255, 0.95);
+        border-top: 1px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .mobile-nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        padding: 4px 2px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 0.7rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .mobile-nav-btn i {
+        font-size: 1rem;
+    }
+
+    .mobile-nav-btn:active {
+        transform: scale(0.95);
+    }
+
+    .mobile-nav-btn.active {
+        background: rgba(245, 158, 11, 0.14);
+        color: #fbbf24;
+    }
+
+    html[data-theme="light"] .mobile-nav-btn.active,
+    html.theme-light .mobile-nav-btn.active {
+        background: rgba(217, 119, 6, 0.12);
+        color: #b45309;
+    }
+
+    /* 상단 중복 탭바 숨김 & 하단 여백 확보 */
+    #appTopFixedShell .tab-nav {
+        display: none !important;
+    }
+
+    #landingPage,
+    #appScrollableBody {
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* 모바일 심플 카드 · 터치 타겟 여백 정리 */
+    .menu-guide-banner {
+        padding: 12px 14px !important;
+        border-radius: 14px !important;
+    }
+    .menu-guide-banner .guide-features {
+        display: none !important;
+    }
+    .lp-btn,
+    .btn-primary-action,
+    #btnGoLotto {
+        min-height: 46px;
+    }
+}
+
 
 
 

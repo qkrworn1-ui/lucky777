@@ -104,6 +104,9 @@ function _switchPage(show, pushHistory = true) {
             document.documentElement.classList.remove('lotto-mode-active');
             document.body.classList.remove('lotto-mode-active');
         } catch(e) {}
+        if (show === 'landingPage' && typeof window.syncMobileBottomNav === 'function') {
+            window.syncMobileBottomNav('home');
+        }
     }
 
     if (pushHistory && typeof history !== 'undefined' && history.pushState) {
@@ -117,6 +120,13 @@ function _switchPage(show, pushHistory = true) {
     }
 }
 window._switchPage = _switchPage;
+
+window.syncMobileBottomNav = function(activeKey) {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('#mobileBottomNav .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mnav === activeKey);
+    });
+};
 
 window.showLanding = function(pushHistory = true) {
     _switchPage('landingPage', pushHistory);

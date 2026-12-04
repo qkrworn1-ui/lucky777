@@ -565,6 +565,12 @@ export function switchLottoTab(target) {
 
     if (typeof window !== 'undefined') {
         window.__currentLottoTab = target;
+        if (typeof window.syncMobileBottomNav === 'function') {
+            const mKey = (target === 'tab-review' || target === 'tab-confirmed-list')
+                ? 'win'
+                : ((target === 'tab-dashboard' || target === 'tab-algorithms' || target === 'tab-simulation' || target === 'tab-history') ? 'lab' : 'gen');
+            window.syncMobileBottomNav(mKey);
+        }
     }
 
     if (!window.__lottoInitialized && typeof initLottoService === 'function') {

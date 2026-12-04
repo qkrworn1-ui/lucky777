@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lucky777-pwa-v2026.12.04.1032';
+const CACHE_NAME = 'lucky777-pwa-v2026.12.04.1036';
 
 function getBasePath() {
   try {

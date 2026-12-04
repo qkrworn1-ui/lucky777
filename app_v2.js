@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1032 - BUILD_DATE: 2026-12-04] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1036 - BUILD_DATE: 2026-12-04] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.04.1032)
+ * Lucky777 Smart Bundle (v2026.12.04.1036)
  */
 
 
@@ -56192,6 +56192,12 @@ function switchLottoTab(target) {
 
     if (typeof window !== 'undefined') {
         window.__currentLottoTab = target;
+        if (typeof window.syncMobileBottomNav === 'function') {
+            const mKey = (target === 'tab-review' || target === 'tab-confirmed-list')
+                ? 'win'
+                : ((target === 'tab-dashboard' || target === 'tab-algorithms' || target === 'tab-simulation' || target === 'tab-history') ? 'lab' : 'gen');
+            window.syncMobileBottomNav(mKey);
+        }
     }
 
     if (!window.__lottoInitialized && typeof initLottoService === 'function') {
@@ -64826,6 +64832,9 @@ function _switchPage(show, pushHistory = true) {
             document.documentElement.classList.remove('lotto-mode-active');
             document.body.classList.remove('lotto-mode-active');
         } catch(e) {}
+        if (show === 'landingPage' && typeof window.syncMobileBottomNav === 'function') {
+            window.syncMobileBottomNav('home');
+        }
     }
 
     if (pushHistory && typeof history !== 'undefined' && history.pushState) {
@@ -64839,6 +64848,13 @@ function _switchPage(show, pushHistory = true) {
     }
 }
 window._switchPage = _switchPage;
+
+window.syncMobileBottomNav = function(activeKey) {
+    if (typeof document === 'undefined') return;
+    document.querySelectorAll('#mobileBottomNav .mobile-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mnav === activeKey);
+    });
+};
 
 window.showLanding = function(pushHistory = true) {
     _switchPage('landingPage', pushHistory);
