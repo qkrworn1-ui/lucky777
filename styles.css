@@ -27372,13 +27372,23 @@ html.theme-light #appTopFixedShell #latestDrawBanner .prize-amount-3 {
         padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* 모바일 심플 카드 · 터치 타겟 여백 정리 */
+    /* 모바일 심플 카드 · 터치 타겟 & 콘텐츠 슬림화 (768px 이하) */
     .menu-guide-banner {
-        padding: 12px 14px !important;
-        border-radius: 14px !important;
-    }
-    .menu-guide-banner .guide-features {
         display: none !important;
+    }
+    .generator-hero {
+        padding: 10px 12px !important;
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+    }
+    .generator-hero p,
+    #landingPage .lp-card-features,
+    #landingPage .lp-tagline {
+        display: none !important;
+    }
+    .lotto-subnav-bar {
+        padding: 4px 6px !important;
+        gap: 4px !important;
     }
     .lp-btn,
     .btn-primary-action,

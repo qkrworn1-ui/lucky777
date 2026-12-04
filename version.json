@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.04.1042",
+  "version": "v2026.12.04.1047",
   "buildDate": "2026-12-04",
-  "description": "fix: show mobile bottom navigation bar above landingPage dashboard",
-  "buildTimestamp": "2026-12-04T10:42:41.608811",
+  "description": "feat: declutter and slim mobile menu content layouts",
+  "buildTimestamp": "2026-12-04T10:47:02.962421",
   "buildHistory": [
-    {
-      "version": "v2026.11.18.1829",
-      "buildDate": "2026-11-18",
-      "buildTime": "18:29",
-      "buildDateTime": "2026-11-18 18:29",
-      "buildTimestamp": "2026-11-18T18:29:33.785724",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
     {
       "version": "v2026.11.30.1536",
       "buildDate": "2026-11-30",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-04 10:42",
       "buildTimestamp": "2026-12-04T10:42:41.608811",
       "description": "fix: show mobile bottom navigation bar above landingPage dashboard"
+    },
+    {
+      "version": "v2026.12.04.1047",
+      "buildDate": "2026-12-04",
+      "buildTime": "10:47",
+      "buildDateTime": "2026-12-04 10:47",
+      "buildTimestamp": "2026-12-04T10:47:02.962421",
+      "description": "feat: declutter and slim mobile menu content layouts"
     }
   ],
-  "buildTime": "10:42",
-  "buildDateTime": "2026-12-04 10:42"
+  "buildTime": "10:47",
+  "buildDateTime": "2026-12-04 10:47"
 }
