@@ -89,7 +89,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png?v=700">
     <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png?v=700">
 
-    <link rel="stylesheet" href="styles.css?v=2026.12.04.1021.44">
+    <link rel="stylesheet" href="styles.css?v=2026.12.04.1032">
     <script>
         (function() {
             try {
@@ -141,7 +141,7 @@
                     <span class="lp-brand-icon-7">7</span>
                     <span class="lp-brand-name-text">운도실력</span>
                     <span class="app-version-badge lp-mobile-ver-tag" onclick="event.stopPropagation(); window.handleVersionBadgeClick && window.handleVersionBadgeClick(event)" title="클릭 시 최신 버전 새로고침">
-                        v2026.12.04.1021.44
+                        v2026.12.04.1032
                     </span>
                 </div>
                 <button type="button" id="serverStatusPillLanding" class="server-status-pill online" onclick="event.stopPropagation(); window.toggleUserProfilePopover && window.toggleUserProfilePopover(this);" title="서버 연결상태 확인 (클릭 시 세부 정보)">
@@ -200,7 +200,7 @@
             <div class="lp-brand-badge lp-brand-badge-compact" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; justify-content: center; white-space: nowrap; overflow: hidden;">
                 <span class="lp-brand-badge-text"><i class="fa-solid fa-star"></i> Smart Life Finance Platform</span>
                 <span id="appVersionBadgeLanding" class="app-version-badge" onclick="window.handleVersionBadgeClick && window.handleVersionBadgeClick(event)" style="cursor: pointer; background: rgba(59, 130, 246, 0.25); border: 1px solid rgba(96, 165, 250, 0.6); color: #93c5fd; padding: 2px 8px; border-radius: 12px; font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 0 10px rgba(59, 130, 246, 0.25); white-space: nowrap; flex-shrink: 0;" title="클릭 시 캐시 비우기 및 최신 버전 새로고침">
-                    <i class="fa-solid fa-code-branch"></i> v2026.12.04.1021.44 <i class="fa-solid fa-rotate" style="font-size: 0.65rem; opacity: 0.8;"></i>
+                    <i class="fa-solid fa-code-branch"></i> v2026.12.04.1032 <i class="fa-solid fa-rotate" style="font-size: 0.65rem; opacity: 0.8;"></i>
                 </span>
             </div>
             <h1 class="lp-header-title">운도 <span class="lp-accent">실력</span></h1>
@@ -266,43 +266,6 @@
                 </div>
             </div>
 
-            <!-- 2. 토토/프로토 서비스 (사용자 요청으로 숨김) -->
-            <div class="lp-card lp-card-toto" id="btnGoToto" onclick="return false;" role="button" tabindex="-1" style="display: none !important;" aria-hidden="true">
-                <div class="lp-card-glow-stock" style="background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.2) 0%, transparent 70%);"></div>
-                <div class="lp-card-header-flex">
-                    <div class="lp-card-icon lp-card-icon-toto" style="background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.35);">
-                        <i class="fa-solid fa-trophy"></i>
-                    </div>
-                    <div class="lp-card-text-group">
-                        <div class="lp-card-badge-row">
-                            <div class="lp-card-badge lp-badge-toto" style="background: rgba(99, 102, 241, 0.18); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.45); font-weight: 800;">
-                                <i class="fa-solid fa-flask"></i> 🧪 테스트중 (Beta)
-                            </div>
-                        </div>
-                        <h2 class="lp-card-title">
-                            <span class="lp-desktop-text">토토/프로토 AI 추천</span>
-                            <span class="lp-mobile-text">토토/프로토 AI 가치배팅</span>
-                            <span class="lp-mobile-inline-badge-amber">Beta</span>
-                        </h2>
-                        <p class="lp-card-desc">
-                            <span class="lp-desktop-text">포아송 xG &amp; 결장 Impact NLP 기반 승무패 2~4폴더 추천</span>
-                            <span class="lp-mobile-text">포아송 xG 기반 승무패 2~4폴더</span>
-                        </p>
-                    </div>
-                </div>
-                <ul class="lp-card-features">
-                    <li><i class="fa-solid fa-check-circle" style="color: #818cf8;"></i> 포아송 xG 기반 승무패/언오버 확률 예측</li>
-                    <li><i class="fa-solid fa-check-circle" style="color: #818cf8;"></i> 결장/부상 뉴스 NLP 전력 손실(Impact) 반영</li>
-                    <li><i class="fa-solid fa-check-circle" style="color: #818cf8;"></i> 기대값(+EV) 가치 배팅(Value Bet) 실시간 포착</li>
-                    <li><i class="fa-solid fa-check-circle" style="color: #818cf8;"></i> 켈리 공식 &amp; 프로토 규정 기반 3대 포트폴리오</li>
-                </ul>
-                <div class="lp-card-toto-action-wrap">
-                    <button class="lp-btn lp-btn-toto-main" onclick="showToto(); return false;">
-                        <span class="lp-desktop-text"><i class="fa-solid fa-arrow-right"></i> 지금 이용하기 (테스트중)</span>
-                        <span class="lp-mobile-text">분석 보기 →</span>
-                    </button>
-                </div>
-            </div>
         </div>
 
         <!-- 📊 실시간 금융 & 당첨 현황 보드 (토스 핀테크형 단일 통합 자산 카드) -->
@@ -641,7 +604,7 @@
                         <h1 style="display: flex; align-items: center; gap: 8px;">
                             <span><span class="logo-word-1">운도</span><span class="logo-word-2">실력</span></span>
                             <span class="app-version-badge" onclick="event.stopPropagation(); window.handleVersionBadgeClick && window.handleVersionBadgeClick(event)" style="cursor: pointer; background: rgba(59, 130, 246, 0.25); border: 1px solid rgba(96, 165, 250, 0.6); color: #93c5fd; padding: 1px 7px; border-radius: 10px; font-size: 0.68rem; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;" title="클릭 시 최신 버전 새로고침">
-                                v2026.12.04.1021.44
+                                v2026.12.04.1032
                             </span>
                         </h1>
                         <p class="subtitle"><span class="subtitle-ai">AI</span> 통계 알고리즘 · 로또 추천 서비스</p>
@@ -2175,7 +2138,7 @@
                 <h2 style="color: #fff; margin: 0 0 4px 0; font-size: 1.35rem; font-weight: 900; letter-spacing: -0.5px; display: flex; align-items: center; justify-content: center; gap: 8px;">
                     <span>운도실력</span>
                     <span class="app-version-badge" onclick="window.handleVersionBadgeClick && window.handleVersionBadgeClick(event)" style="cursor: pointer; background: rgba(251, 191, 36, 0.2); border: 1px solid rgba(251, 191, 36, 0.5); color: #fbbf24; padding: 2px 7px; border-radius: 10px; font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; gap: 3px;" title="클릭 시 최신 버전 새로고침">
-                        <i class="fa-solid fa-code-branch"></i> v2026.12.04.1021.44
+                        <i class="fa-solid fa-code-branch"></i> v2026.12.04.1032
                     </span>
                 </h2>
                 <p style="color: #94a3b8; font-size: 0.78rem; margin: 0; letter-spacing: 0.2px;">프라이빗 통계 퀀트 알고리즘 플랫폼</p>
@@ -2508,14 +2471,10 @@
                         </div>
                     </div>
                     <div style="display: flex; flex-direction: column; gap: 6px;">
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
                             <label style="font-size: 0.76rem; color: #34d399; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; background: rgba(16, 185, 129, 0.12); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.35);">
                                 <input type="checkbox" id="chkAddAllowLotto" checked style="accent-color: #10b981; width: 15px; height: 15px; cursor: pointer;">
                                 <span>🍀 로또 이용 허용</span>
-                            </label>
-                            <label style="font-size: 0.76rem; color: #fbbf24; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; background: rgba(245, 158, 11, 0.12); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.35);">
-                                <input type="checkbox" id="chkAddAllowToto" checked style="accent-color: #f59e0b; width: 15px; height: 15px; cursor: pointer;">
-                                <span>🏆 토토 이용 허용</span>
                             </label>
                         </div>
                         <label style="font-size: 0.76rem; color: #fbbf24; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; background: rgba(245, 158, 11, 0.1); padding: 5px 8px; border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);">
@@ -2689,17 +2648,6 @@
                                 </div>
                             </div>
                             <input type="checkbox" id="detailToggleAllowLotto" style="accent-color:#10b981; width:17px; height:17px; cursor:pointer;">
-                        </label>
-
-                        <label style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.35); padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.05); cursor:pointer;">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span style="font-size:1rem;">🏆</span>
-                                <div>
-                                    <div style="font-weight:800; color:#e2e8f0; font-size:0.8rem;">토토 승부예측 허용</div>
-                                    <div style="font-size:0.7rem; color:#64748b;">축구 승무패 및 프로토 승부예측 탭</div>
-                                </div>
-                            </div>
-                            <input type="checkbox" id="detailToggleAllowToto" style="accent-color:#f59e0b; width:17px; height:17px; cursor:pointer;">
                         </label>
 
                         <label style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.35); padding:8px 10px; border-radius:7px; border:1px solid rgba(255,255,255,0.05); cursor:pointer;">
@@ -2984,18 +2932,6 @@
                                 </div>
                                 <label class="ios-slider-wrap">
                                     <input type="checkbox" id="editUserAllowLotto" checked onchange="window.onModalPermSwitchChange && window.onModalPermSwitchChange()">
-                                    <span class="ios-slider-track"><span class="ios-slider-thumb"></span></span>
-                                </label>
-                            </div>
-
-                            <!-- 토토/프로토 (비활성화 숨김) -->
-                            <div style="display:none; align-items:center; justify-content:space-between; padding:3px 0;">
-                                <div>
-                                    <span style="font-size:0.78rem; font-weight:700; color:#e2e8f0; display:block;">🏆 토토/프로토 AI 추천</span>
-                                    <span style="font-size:0.67rem; color:#64748b;">승부식 경기 배당 분석 및 픽 열람</span>
-                                </div>
-                                <label class="ios-slider-wrap">
-                                    <input type="checkbox" id="editUserAllowToto" checked onchange="window.onModalPermSwitchChange && window.onModalPermSwitchChange()">
                                     <span class="ios-slider-track"><span class="ios-slider-thumb"></span></span>
                                 </label>
                             </div>
@@ -4187,7 +4123,7 @@
       }
     </script>
     <!-- jsQR: High-performance pure JavaScript QR Engine (Local fast load + CDN Fallback) -->
-    <script src="jsqr.min.js?v=2026.12.04.1021.44"></script>
+    <script src="jsqr.min.js?v=2026.12.04.1032"></script>
     <script>
       if (typeof jsQR === 'undefined') {
         document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"><\/script>');
@@ -4511,7 +4447,7 @@
         // ========================================================
         // 📱 App Version, 2-Track (Firebase + Hosting) Live Cross-Check Controller
         // ========================================================
-        window.APP_VERSION = 'v2026.12.04.1021.44';
+        window.APP_VERSION = 'v2026.12.04.1032';
         window.LATEST_SERVER_VERSION = null;
         window.FIREBASE_LATEST_VERSION = null;
         window.HOSTING_LATEST_VERSION = null;
@@ -4582,7 +4518,7 @@
         }
 
         window.updateAppVersionBadges = function(ver, serverVer) {
-            var v = ver || window.APP_VERSION || 'v2026.12.04.1021.44';
+            var v = ver || window.APP_VERSION || 'v2026.12.04.1032';
             var sVer = serverVer || getHighestKnownVersion();
             var hasUpdate = compareVersions(sVer, v) > 0;
 
@@ -4839,7 +4775,7 @@
         };
 
         window.forceReloadCache = async function() {
-            var vStr = window.LATEST_SERVER_VERSION || window.APP_VERSION || 'v2026.12.04.1021.44';
+            var vStr = window.LATEST_SERVER_VERSION || window.APP_VERSION || 'v2026.12.04.1032';
             try {
                 if ('caches' in window) {
                     var cacheNames = await caches.keys();
@@ -4986,7 +4922,7 @@
             });
 
             window.addEventListener('load', function() {
-                navigator.serviceWorker.register('./sw.js?v=2026.12.04.1021.44')
+                navigator.serviceWorker.register('./sw.js?v=2026.12.04.1032')
                     .then(function(reg) { 
                         console.log('[PWA] Service Worker Registered:', reg.scope);
                         if (typeof reg.update === 'function') reg.update();
@@ -5239,9 +5175,9 @@
         };
     </script>
 
-    <script src="data.js?v=2026.12.04.1021.44"></script>
+    <script src="data.js?v=2026.12.04.1032"></script>
     <script>try { if (typeof LOTTO_HISTORY !== 'undefined') window.LOTTO_HISTORY = LOTTO_HISTORY; } catch(e) {}</script>
-    <script src="app_v2.js?v=2026.12.04.1021.44"></script>
+    <script src="app_v2.js?v=2026.12.04.1032"></script>
 
 
     <!-- 📢 맞춤형 실구매 당첨 리포트 카카오톡 발송 제어 모달 (Kakao Batch Send Console Modal) -->
