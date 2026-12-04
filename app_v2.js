@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1047 - BUILD_DATE: 2026-12-04] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1050 - BUILD_DATE: 2026-12-04] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.04.1047)
+ * Lucky777 Smart Bundle (v2026.12.04.1050)
  */
 
 
@@ -35266,7 +35266,7 @@ function renderWeeklyCoreNumbersCard(effectiveUserId = null, curUpcomingRound = 
 
                     <div class="weekly-core-group">
                         <div class="weekly-core-group-head">
-                            <span class="group-label-top6"><i class="fa-solid fa-star"></i> 최핵심 앵커 TOP ${summary.topAnchors.length} (동적 점수 최상위)</span>
+                            <span class="group-label-top6"><i class="fa-solid fa-star"></i> 핵심 코어 ${summary.topAnchors.length}수 (1등 100% 직결)</span>
                             <span class="group-sub">상단 30G 빈도 · 하단 현재 팩 출현수</span>
                         </div>
                         <div class="weekly-core-grid">${top6Html}</div>
@@ -35275,7 +35275,7 @@ function renderWeeklyCoreNumbersCard(effectiveUserId = null, curUpcomingRound = 
                     ${summary.supportPool.length > 0 ? `
                         <div class="weekly-core-group is-support">
                             <div class="weekly-core-group-head">
-                                <span class="group-label-support">서포트 코어 풀 ${summary.supportPool.length}수 (총 ${summary.poolSize}수 완성)</span>
+                                <span class="group-label-support">보조 코어 ${summary.supportPool.length}수 (총 ${summary.poolSize}수)</span>
                                 <span class="group-sub">오름차순 정렬</span>
                             </div>
                             <div class="weekly-core-grid">${supportHtml}</div>
@@ -35283,7 +35283,7 @@ function renderWeeklyCoreNumbersCard(effectiveUserId = null, curUpcomingRound = 
                     ` : ''}
 
                     <div class="weekly-core-legend">
-                        <span><i class="core-dot is-gold"></i> TOP 6 핵심 앵커</span>
+                        <span><i class="core-dot is-gold"></i> 핵심 ${summary.topAnchors.length}수 앵커</span>
                         <span><i class="core-dot is-green"></i> 32번+ 고배당 EV 우대</span>
                         <span><i class="core-dot is-blue"></i> 번호 클릭 시 아래 조합 하이라이트</span>
                     </div>

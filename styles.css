@@ -27390,6 +27390,47 @@ html.theme-light #appTopFixedShell #latestDrawBanner .prize-amount-3 {
         padding: 4px 6px !important;
         gap: 4px !important;
     }
+
+    /* 핵심 7수 · 보조 10수 코어 카드 모바일 심플 컴팩트화 (미리보기와 동일) */
+    #weeklyCoreNumbersSection .weekly-core-card {
+        padding: 10px 12px !important;
+        border-radius: 14px !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-sync-pill,
+    #weeklyCoreNumbersSection .weekly-core-meta-bar,
+    #weeklyCoreNumbersSection .weekly-core-group-head .group-sub,
+    #weeklyCoreNumbersSection .weekly-core-legend,
+    #weeklyCoreNumbersSection .weekly-core-freq,
+    #weeklyCoreNumbersSection .weekly-core-pack-cnt {
+        display: none !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-body {
+        gap: 8px !important;
+        margin-top: 8px !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-group {
+        padding: 8px 10px !important;
+        border-radius: 10px !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-group-head {
+        margin-bottom: 6px !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-grid {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-chip {
+        padding: 3px !important;
+        min-width: 0 !important;
+        width: auto !important;
+        border-radius: 10px !important;
+    }
+    #weeklyCoreNumbersSection .weekly-core-ball {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 0.78rem !important;
+    }
     .lp-btn,
     .btn-primary-action,
     #btnGoLotto {
