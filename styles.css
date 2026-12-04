@@ -27268,9 +27268,29 @@ html.theme-light .history-ctrl-btn {
 }
 #appTopFixedShell #latestDrawBanner .prize-info {
     display: inline-flex !important;
-    align-items: baseline !important;
+    align-items: center !important;
     gap: 6px !important;
     flex-wrap: wrap !important;
+}
+#appTopFixedShell #latestDrawBanner .prize-aftertax-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    white-space: nowrap;
+}
+html[data-theme="light"] #appTopFixedShell #latestDrawBanner .prize-aftertax-badge,
+html.theme-light #appTopFixedShell #latestDrawBanner .prize-aftertax-badge {
+    color: #047857;
+    background: rgba(16, 185, 129, 0.12);
+    border-color: rgba(5, 150, 105, 0.35);
 }
 #appTopFixedShell #latestDrawBanner .prize-amount-2 {
     font-size: 0.78rem !important;

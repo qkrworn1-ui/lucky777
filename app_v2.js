@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1119 - BUILD_DATE: 2026-12-04] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1149 - BUILD_DATE: 2026-12-04] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.04.1119)
+ * Lucky777 Smart Bundle (v2026.12.04.1149)
  */
 
 
@@ -26630,6 +26630,7 @@ function renderLatestDrawBanner() {
     }
 
     const el_latestPrizeAmount = document.getElementById('latestPrizeAmount');
+    const el_latestPrizeAfterTaxBadge = document.getElementById('latestPrizeAfterTaxBadge');
     const el_latestPrize2Amount = document.getElementById('latestPrize2Amount');
     const el_latestPrize3Amount = document.getElementById('latestPrize3Amount');
     const el_latestWinnersCount = document.getElementById('latestWinnersCount');
@@ -26657,6 +26658,7 @@ function renderLatestDrawBanner() {
         : `${Math.round(amt / 10000).toLocaleString()}만`);
 
     if (isManualEntry) {
+        if (el_latestPrizeAfterTaxBadge) el_latestPrizeAfterTaxBadge.style.display = 'none';
         if (el_latestPrizeAmount) el_latestPrizeAmount.textContent = `- 억원`;
         if (el_latestPrize2Amount) { el_latestPrize2Amount.textContent = ''; el_latestPrize2Amount.style.display = 'none'; }
         if (el_latestPrize3Amount) { el_latestPrize3Amount.textContent = ''; el_latestPrize3Amount.style.display = 'none'; }
@@ -26668,6 +26670,10 @@ function renderLatestDrawBanner() {
         const secondAfterTax = calcLottoAfterTaxPrize(secondPrize);
         const thirdAfterTax = calcLottoAfterTaxPrize(thirdPrize);
         const eon = (firstAfterTax / 100000000).toFixed(1);
+        if (el_latestPrizeAfterTaxBadge) {
+            el_latestPrizeAfterTaxBadge.textContent = '세후금액';
+            el_latestPrizeAfterTaxBadge.style.display = 'inline-flex';
+        }
         if (el_latestPrizeAmount) el_latestPrizeAmount.textContent = `1등 ${eon}억`;
         if (el_latestPrize2Amount) {
             if (secondAfterTax > 0) {

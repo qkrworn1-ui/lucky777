@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.04.1119",
+  "version": "v2026.12.04.1149",
   "buildDate": "2026-12-04",
-  "description": "feat: display after-tax net prize amounts for 1st, 2nd, and 3rd ranks in draw banner",
-  "buildTimestamp": "2026-12-04T11:19:41.728230",
+  "description": "feat: show explicit 세후금액 badge in pinned draw banner",
+  "buildTimestamp": "2026-12-04T11:49:00.866336",
   "buildHistory": [
-    {
-      "version": "v2026.12.01.1341",
-      "buildDate": "2026-12-01",
-      "buildTime": "13:41",
-      "buildDateTime": "2026-12-01 13:41",
-      "buildTimestamp": "2026-12-01T13:41:34.475724",
-      "description": "perf: sw cache-first, tab dedup, preconnect, parallel proxy"
-    },
     {
       "version": "v2026.12.01.1400",
       "buildDate": "2026-12-01",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-04 11:19",
       "buildTimestamp": "2026-12-04T11:19:41.728230",
       "description": "feat: display after-tax net prize amounts for 1st, 2nd, and 3rd ranks in draw banner"
+    },
+    {
+      "version": "v2026.12.04.1149",
+      "buildDate": "2026-12-04",
+      "buildTime": "11:49",
+      "buildDateTime": "2026-12-04 11:49",
+      "buildTimestamp": "2026-12-04T11:49:00.866336",
+      "description": "feat: show explicit 세후금액 badge in pinned draw banner"
     }
   ],
-  "buildTime": "11:19",
-  "buildDateTime": "2026-12-04 11:19"
+  "buildTime": "11:49",
+  "buildDateTime": "2026-12-04 11:49"
 }
