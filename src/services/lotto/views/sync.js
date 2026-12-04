@@ -259,17 +259,17 @@ export async function autoSyncMissingDraws(showModal = false) {
         if (typeof renderConfirmedPurchasesList === 'function') {
             renderConfirmedPurchasesList();
         }
-        // ⚡ 신규 회차 수집/복구 시 추천 평가 캐시 초기화 및 대시보드 요약 문서(dashboard_summary_latest) 실시간 동기화
+        // ⚡ 신규 회차 수집/복구 시 추천 평가 캐시 초기화 및 대시보드 간편문서(dashboard_summary_latest) 서버 자동 갱신
         if (typeof clearUser70ReviewCache === 'function') {
             clearUser70ReviewCache();
         } else if (typeof window !== 'undefined' && typeof window.clearUser70ReviewCache === 'function') {
             window.clearUser70ReviewCache();
         }
-        if (typeof updateHomeReviewDashboard === 'function') {
-            updateHomeReviewDashboard(true).catch(console.warn);
-        } else if (typeof window !== 'undefined' && typeof window.updateHomeReviewDashboard === 'function') {
-            window.updateHomeReviewDashboard(true).catch(console.warn);
-        }
+        const summaryUpdatePromise = (typeof updateHomeReviewDashboard === 'function')
+            ? updateHomeReviewDashboard(true).catch(err => console.warn('[AutoDraw] Summary update warn:', err))
+            : ((typeof window !== 'undefined' && typeof window.updateHomeReviewDashboard === 'function')
+                ? window.updateHomeReviewDashboard(true).catch(err => console.warn('[AutoDraw] Summary update warn:', err))
+                : Promise.resolve());
         if (typeof renderLandingDashboard === 'function') {
             try { renderLandingDashboard(); } catch(e){}
         } else if (typeof window !== 'undefined' && typeof window.renderLandingDashboard === 'function') {
@@ -306,19 +306,25 @@ export async function autoSyncMissingDraws(showModal = false) {
             }
         }
 
-        // 5. 🔮 [차기 회차 스냅샷 자동 사전 생성] 신규 회차가 수집되었으므로 다음 회차 불변 스냅샷을 백그라운드에서 자동 사전 생성
+        // 5. 🔮 [차기 회차 스냅샷 + 간편문서 서버 자동 업데이트 완료 대기]
         if (syncedCount > 0) {
             const latestNum = currentMaxRound + syncedCount;
             if (showModal) {
-                appendScrapingLog(`🔮 [차기 회차 자동 발급] 제 ${latestNum + 1}회 회원별 추천번호 불변 스냅샷 백그라운드 자동 사전 생성 시작...`, 'header');
+                appendScrapingLog(`🔮 [차기 회차 자동 발급] 제 ${latestNum + 1}회 회원별 서버 스냅샷 및 간편문서 동기화 중...`, 'header');
             }
-            triggerAutoDrawFollowupTasks(latestNum).then(() => {
+            try {
+                await Promise.allSettled([
+                    summaryUpdatePromise,
+                    triggerAutoDrawFollowupTasks(latestNum)
+                ]);
                 if (showModal) {
-                    appendScrapingLog(`✅ 제 ${latestNum + 1}회 전 회원 추천번호 불변 스냅샷 사전 발급 완료!`, 'info');
+                    appendScrapingLog(`✅ 제 ${latestNum + 1}회 전 회원 서버 스냅샷 및 간편문서 업데이트 완료!`, 'info');
                 }
-            }).catch(err => {
+            } catch (err) {
                 console.warn('[AutoDraw] triggerAutoDrawFollowupTasks error:', err);
-            });
+            }
+        } else {
+            await summaryUpdatePromise;
         }
 
         if (showModal) {

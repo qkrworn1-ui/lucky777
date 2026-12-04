@@ -3008,12 +3008,15 @@ export async function saveUserWeeklyRecommendationSnapshot(userId, round, explic
                 return null;
             }
             let existingData = null;
+            let userSnapData = null;
+            let purchSnapData = null;
             if (uData && uData.recommendationSnapshots && uData.recommendationSnapshots[String(roundNum)]) {
-                existingData = uData.recommendationSnapshots[String(roundNum)];
+                userSnapData = uData.recommendationSnapshots[String(roundNum)];
+                existingData = userSnapData;
             }
             
-            // Dual-check fallback to lotto_purchases
-            if (!existingData || !existingData.v4Combos) {
+            // Dual-check fallback & revision parity check with lotto_purchases
+            try {
                 const pDoc = await firestore.collection('lotto_purchases').doc(cleanUser).get();
                 if (pDoc && pDoc.exists) {
                     const pData = pDoc.data();
@@ -3021,12 +3024,27 @@ export async function saveUserWeeklyRecommendationSnapshot(userId, round, explic
                         return null;
                     }
                     if (pData?.recommendationSnapshots?.[String(roundNum)]) {
-                        existingData = pData.recommendationSnapshots[String(roundNum)];
+                        purchSnapData = pData.recommendationSnapshots[String(roundNum)];
+                        if (!existingData || !existingData.v4Combos) {
+                            existingData = purchSnapData;
+                        }
                     }
                 }
-            }
+            } catch(ePurch) {}
 
             if (existingData && existingData.v4Combos && existingData.v3Combos && existingData.extraPacks && !isRound1251UpgradePending(existingData, roundNum, cleanUser)) {
+                // Self-heal cross-collection asymmetry in background (e.g., lotto_users=v10 while lotto_purchases=v9)
+                const leanHeal = makeLeanSnapshot(existingData);
+                if (!purchSnapData || purchSnapData.algoRevision !== existingData.algoRevision) {
+                    firestore.collection('lotto_purchases').doc(cleanUser).set({
+                        recommendationSnapshots: { [String(roundNum)]: leanHeal }
+                    }, { merge: true }).catch(() => {});
+                }
+                if (!userSnapData || userSnapData.algoRevision !== existingData.algoRevision) {
+                    firestore.collection('lotto_users').doc(cleanUser).set({
+                        recommendationSnapshots: { [String(roundNum)]: leanHeal }
+                    }, { merge: true }).catch(() => {});
+                }
                 const hydratedExisting = (typeof hydrateLeanSnapshot === 'function')
                     ? hydrateLeanSnapshot(existingData)
                     : existingData;
@@ -3242,26 +3260,19 @@ export async function saveUserWeeklyRecommendationSnapshot(userId, round, explic
         state.allUsersPurchasesMap[cleanUser].recommendationSnapshots[String(roundNum)] = leanData;
     }
 
-    // Save to Firestore (Write-Once into BOTH lotto_users and lotto_purchases)
+    // Save to Firestore in parallel (Write-Once into BOTH lotto_users and lotto_purchases)
     if (firestore) {
-        try {
-            await firestore.collection('lotto_users').doc(cleanUser).set({
-                recommendationSnapshots: {
-                    [String(roundNum)]: leanData
-                }
-            }, { merge: true });
-        } catch(e) {
-            console.warn('[Snapshot Save to lotto_users Error]', e);
-        }
-        try {
-            await firestore.collection('lotto_purchases').doc(cleanUser).set({
-                recommendationSnapshots: {
-                    [String(roundNum)]: leanData
-                }
-            }, { merge: true });
-        } catch(e2) {
-            console.error('[Snapshot Save to lotto_purchases Error]', e2);
-        }
+        const snapPayload = {
+            recommendationSnapshots: {
+                [String(roundNum)]: leanData
+            }
+        };
+        await Promise.allSettled([
+            firestore.collection('lotto_users').doc(cleanUser).set(snapPayload, { merge: true })
+                .catch(e => console.warn('[Snapshot Save to lotto_users Error]', e)),
+            firestore.collection('lotto_purchases').doc(cleanUser).set(snapPayload, { merge: true })
+                .catch(e2 => console.error('[Snapshot Save to lotto_purchases Error]', e2))
+        ]);
     }
 
     return snapshotData;

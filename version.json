@@ -1,25 +1,9 @@
 {
-  "version": "v2026.12.01.1448",
-  "buildDate": "2026-12-01",
-  "description": "feat: run simulation chronologically from past to latest round",
-  "buildTimestamp": "2026-12-01T14:48:29.565689",
+  "version": "v2026.12.04.1021.44",
+  "buildDate": "2026-12-04",
+  "description": "feat: parallel dual-collection snapshot sync + await summary/snapshots on draw scrape",
+  "buildTimestamp": "2026-12-04T10:21:44.395738",
   "buildHistory": [
-    {
-      "version": "v2026.11.18.1558",
-      "buildDate": "2026-11-18",
-      "buildTime": "15:58",
-      "buildDateTime": "2026-11-18 15:58",
-      "buildTimestamp": "2026-11-18T15:58:09.700864",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
-    {
-      "version": "v2026.11.18.1602",
-      "buildDate": "2026-11-18",
-      "buildTime": "16:02",
-      "buildDateTime": "2026-11-18 16:02",
-      "buildTimestamp": "2026-11-18T16:02:59.765711",
-      "description": "All-Rounder 123 3B 16-number wheel upgrade (1251+)"
-    },
     {
       "version": "v2026.11.18.1604",
       "buildDate": "2026-11-18",
@@ -123,8 +107,24 @@
       "buildDateTime": "2026-12-01 14:48",
       "buildTimestamp": "2026-12-01T14:48:29.565689",
       "description": "feat: run simulation chronologically from past to latest round"
+    },
+    {
+      "version": "v2026.12.04.1021",
+      "buildDate": "2026-12-04",
+      "buildTime": "10:21",
+      "buildDateTime": "2026-12-04 10:21",
+      "buildTimestamp": "2026-12-04T10:21:32.011404",
+      "description": "feat: parallel dual-collection snapshot sync + await summary/snapshots on draw scrape"
+    },
+    {
+      "version": "v2026.12.04.1021.44",
+      "buildDate": "2026-12-04",
+      "buildTime": "10:21",
+      "buildDateTime": "2026-12-04 10:21",
+      "buildTimestamp": "2026-12-04T10:21:44.395738",
+      "description": "feat: parallel dual-collection snapshot sync + await summary/snapshots on draw scrape"
     }
   ],
-  "buildTime": "14:48",
-  "buildDateTime": "2026-12-01 14:48"
+  "buildTime": "10:21",
+  "buildDateTime": "2026-12-04 10:21"
 }

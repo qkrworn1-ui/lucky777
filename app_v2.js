@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.01.1448 - BUILD_DATE: 2026-12-01] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1021.44 - BUILD_DATE: 2026-12-04] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.01.1448)
+ * Lucky777 Smart Bundle (v2026.12.04.1021.44)
  */
 
 
@@ -25620,12 +25620,15 @@ async function saveUserWeeklyRecommendationSnapshot(userId, round, explicitSnaps
                 return null;
             }
             let existingData = null;
+            let userSnapData = null;
+            let purchSnapData = null;
             if (uData && uData.recommendationSnapshots && uData.recommendationSnapshots[String(roundNum)]) {
-                existingData = uData.recommendationSnapshots[String(roundNum)];
+                userSnapData = uData.recommendationSnapshots[String(roundNum)];
+                existingData = userSnapData;
             }
             
-            // Dual-check fallback to lotto_purchases
-            if (!existingData || !existingData.v4Combos) {
+            // Dual-check fallback & revision parity check with lotto_purchases
+            try {
                 const pDoc = await firestore.collection('lotto_purchases').doc(cleanUser).get();
                 if (pDoc && pDoc.exists) {
                     const pData = pDoc.data();
@@ -25633,12 +25636,27 @@ async function saveUserWeeklyRecommendationSnapshot(userId, round, explicitSnaps
                         return null;
                     }
                     if (pData?.recommendationSnapshots?.[String(roundNum)]) {
-                        existingData = pData.recommendationSnapshots[String(roundNum)];
+                        purchSnapData = pData.recommendationSnapshots[String(roundNum)];
+                        if (!existingData || !existingData.v4Combos) {
+                            existingData = purchSnapData;
+                        }
                     }
                 }
-            }
+            } catch(ePurch) {}
 
             if (existingData && existingData.v4Combos && existingData.v3Combos && existingData.extraPacks && !isRound1251UpgradePending(existingData, roundNum, cleanUser)) {
+                // Self-heal cross-collection asymmetry in background (e.g., lotto_users=v10 while lotto_purchases=v9)
+                const leanHeal = makeLeanSnapshot(existingData);
+                if (!purchSnapData || purchSnapData.algoRevision !== existingData.algoRevision) {
+                    firestore.collection('lotto_purchases').doc(cleanUser).set({
+                        recommendationSnapshots: { [String(roundNum)]: leanHeal }
+                    }, { merge: true }).catch(() => {});
+                }
+                if (!userSnapData || userSnapData.algoRevision !== existingData.algoRevision) {
+                    firestore.collection('lotto_users').doc(cleanUser).set({
+                        recommendationSnapshots: { [String(roundNum)]: leanHeal }
+                    }, { merge: true }).catch(() => {});
+                }
                 const hydratedExisting = (typeof hydrateLeanSnapshot === 'function')
                     ? hydrateLeanSnapshot(existingData)
                     : existingData;
@@ -25854,26 +25872,19 @@ async function saveUserWeeklyRecommendationSnapshot(userId, round, explicitSnaps
         state.allUsersPurchasesMap[cleanUser].recommendationSnapshots[String(roundNum)] = leanData;
     }
 
-    // Save to Firestore (Write-Once into BOTH lotto_users and lotto_purchases)
+    // Save to Firestore in parallel (Write-Once into BOTH lotto_users and lotto_purchases)
     if (firestore) {
-        try {
-            await firestore.collection('lotto_users').doc(cleanUser).set({
-                recommendationSnapshots: {
-                    [String(roundNum)]: leanData
-                }
-            }, { merge: true });
-        } catch(e) {
-            console.warn('[Snapshot Save to lotto_users Error]', e);
-        }
-        try {
-            await firestore.collection('lotto_purchases').doc(cleanUser).set({
-                recommendationSnapshots: {
-                    [String(roundNum)]: leanData
-                }
-            }, { merge: true });
-        } catch(e2) {
-            console.error('[Snapshot Save to lotto_purchases Error]', e2);
-        }
+        const snapPayload = {
+            recommendationSnapshots: {
+                [String(roundNum)]: leanData
+            }
+        };
+        await Promise.allSettled([
+            firestore.collection('lotto_users').doc(cleanUser).set(snapPayload, { merge: true })
+                .catch(e => console.warn('[Snapshot Save to lotto_users Error]', e)),
+            firestore.collection('lotto_purchases').doc(cleanUser).set(snapPayload, { merge: true })
+                .catch(e2 => console.error('[Snapshot Save to lotto_purchases Error]', e2))
+        ]);
     }
 
     return snapshotData;
@@ -54553,17 +54564,17 @@ async function autoSyncMissingDraws(showModal = false) {
         if (typeof renderConfirmedPurchasesList === 'function') {
             renderConfirmedPurchasesList();
         }
-        // ⚡ 신규 회차 수집/복구 시 추천 평가 캐시 초기화 및 대시보드 요약 문서(dashboard_summary_latest) 실시간 동기화
+        // ⚡ 신규 회차 수집/복구 시 추천 평가 캐시 초기화 및 대시보드 간편문서(dashboard_summary_latest) 서버 자동 갱신
         if (typeof clearUser70ReviewCache === 'function') {
             clearUser70ReviewCache();
         } else if (typeof window !== 'undefined' && typeof window.clearUser70ReviewCache === 'function') {
             window.clearUser70ReviewCache();
         }
-        if (typeof updateHomeReviewDashboard === 'function') {
-            updateHomeReviewDashboard(true).catch(console.warn);
-        } else if (typeof window !== 'undefined' && typeof window.updateHomeReviewDashboard === 'function') {
-            window.updateHomeReviewDashboard(true).catch(console.warn);
-        }
+        const summaryUpdatePromise = (typeof updateHomeReviewDashboard === 'function')
+            ? updateHomeReviewDashboard(true).catch(err => console.warn('[AutoDraw] Summary update warn:', err))
+            : ((typeof window !== 'undefined' && typeof window.updateHomeReviewDashboard === 'function')
+                ? window.updateHomeReviewDashboard(true).catch(err => console.warn('[AutoDraw] Summary update warn:', err))
+                : Promise.resolve());
         if (typeof renderLandingDashboard === 'function') {
             try { renderLandingDashboard(); } catch(e){}
         } else if (typeof window !== 'undefined' && typeof window.renderLandingDashboard === 'function') {
@@ -54600,19 +54611,25 @@ async function autoSyncMissingDraws(showModal = false) {
             }
         }
 
-        // 5. 🔮 [차기 회차 스냅샷 자동 사전 생성] 신규 회차가 수집되었으므로 다음 회차 불변 스냅샷을 백그라운드에서 자동 사전 생성
+        // 5. 🔮 [차기 회차 스냅샷 + 간편문서 서버 자동 업데이트 완료 대기]
         if (syncedCount > 0) {
             const latestNum = currentMaxRound + syncedCount;
             if (showModal) {
-                appendScrapingLog(`🔮 [차기 회차 자동 발급] 제 ${latestNum + 1}회 회원별 추천번호 불변 스냅샷 백그라운드 자동 사전 생성 시작...`, 'header');
+                appendScrapingLog(`🔮 [차기 회차 자동 발급] 제 ${latestNum + 1}회 회원별 서버 스냅샷 및 간편문서 동기화 중...`, 'header');
             }
-            triggerAutoDrawFollowupTasks(latestNum).then(() => {
+            try {
+                await Promise.allSettled([
+                    summaryUpdatePromise,
+                    triggerAutoDrawFollowupTasks(latestNum)
+                ]);
                 if (showModal) {
-                    appendScrapingLog(`✅ 제 ${latestNum + 1}회 전 회원 추천번호 불변 스냅샷 사전 발급 완료!`, 'info');
+                    appendScrapingLog(`✅ 제 ${latestNum + 1}회 전 회원 서버 스냅샷 및 간편문서 업데이트 완료!`, 'info');
                 }
-            }).catch(err => {
+            } catch (err) {
                 console.warn('[AutoDraw] triggerAutoDrawFollowupTasks error:', err);
-            });
+            }
+        } else {
+            await summaryUpdatePromise;
         }
 
         if (showModal) {
