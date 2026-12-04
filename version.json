@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.04.1050",
+  "version": "v2026.12.04.1115",
   "buildDate": "2026-12-04",
-  "description": "feat: compact mobile Core7/Sup10 chips and v10 labels matching preview",
-  "buildTimestamp": "2026-12-04T10:50:48.565243",
+  "description": "feat: compress mobile vertical spacing and card padding across menus",
+  "buildTimestamp": "2026-12-04T11:15:21.730375",
   "buildHistory": [
-    {
-      "version": "v2026.11.30.1537",
-      "buildDate": "2026-11-30",
-      "buildTime": "15:37",
-      "buildDateTime": "2026-11-30 15:37",
-      "buildTimestamp": "2026-11-30T15:37:20.105277",
-      "description": "Core7 100% 1st-prize 7-slot wheeling (Method 1)"
-    },
     {
       "version": "v2026.12.01.1320",
       "buildDate": "2026-12-01",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-04 10:50",
       "buildTimestamp": "2026-12-04T10:50:48.565243",
       "description": "feat: compact mobile Core7/Sup10 chips and v10 labels matching preview"
+    },
+    {
+      "version": "v2026.12.04.1115",
+      "buildDate": "2026-12-04",
+      "buildTime": "11:15",
+      "buildDateTime": "2026-12-04 11:15",
+      "buildTimestamp": "2026-12-04T11:15:21.730375",
+      "description": "feat: compress mobile vertical spacing and card padding across menus"
     }
   ],
-  "buildTime": "10:50",
-  "buildDateTime": "2026-12-04 10:50"
+  "buildTime": "11:15",
+  "buildDateTime": "2026-12-04 11:15"
 }

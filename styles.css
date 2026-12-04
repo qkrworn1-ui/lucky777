@@ -27436,6 +27436,40 @@ html.theme-light #appTopFixedShell #latestDrawBanner .prize-amount-3 {
     #btnGoLotto {
         min-height: 46px;
     }
+
+    /* Mobile Vertical Spacing Compression (<= 768px) */
+    .content-area,
+    .tab-content {
+        padding: 8px 10px !important;
+        margin-top: 0 !important;
+    }
+    #appScrollableBody {
+        padding-top: 6px !important;
+        padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #latestDrawCoreHitPanel,
+    #lottoPurchaseDeadlineBanner {
+        margin: 0 0 8px 0 !important;
+    }
+    .lp-financial-summary,
+    .lp-card,
+    .review-card,
+    .sim-card,
+    .algo-card,
+    .financial-summary-panel,
+    .metric-card,
+    .combo-card,
+    .tab-content .card {
+        padding: 10px 12px !important;
+        margin-bottom: 8px !important;
+    }
+    .lp-service-grid,
+    .kpi-grid,
+    .metrics-grid,
+    .financial-summary-grid {
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+    }
 }
 
 
