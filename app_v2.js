@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1115 - BUILD_DATE: 2026-12-04] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1119 - BUILD_DATE: 2026-12-04] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.04.1115)
+ * Lucky777 Smart Bundle (v2026.12.04.1119)
  */
 
 
@@ -356,6 +356,26 @@ async function copyToClipboard(text, successMsg = '클립보드에 복사되었�
 }
 window.copyToClipboard = copyToClipboard;
 
+/**
+ * 로또 6/45 세후 실수령 당첨금 계산 (2023년~ 비과세 한도 200만 원 기준)
+ * - 200만 원 이하: 비과세 (0%)
+ * - 200만 원 초과 ~ 3억 원 이하: (당첨금 - 1,000원) × 22% (기타소득세 20% + 지방소득세 2%)
+ * - 3억 원 초과: 3억 원까지 22% + 3억 원 초과분 33% (기타소득세 30% + 지방소득세 3%)
+ * @param {number} grossAmount 세전 당첨금(원)
+ * @returns {number} 세후 실수령액(원)
+ */
+function calcLottoAfterTaxPrize(grossAmount) {
+    const amt = Number(grossAmount) || 0;
+    if (amt <= 0) return 0;
+    if (amt <= 2000000) return amt;
+    const taxable = Math.max(0, amt - 1000);
+    const tax = taxable <= 300000000
+        ? Math.floor(taxable * 0.22)
+        : Math.floor(300000000 * 0.22 + (taxable - 300000000) * 0.33);
+    return Math.max(0, amt - tax);
+}
+window.calcLottoAfterTaxPrize = calcLottoAfterTaxPrize;
+
 
 
         if (typeof calculateDrawRound !== 'undefined') {
@@ -421,6 +441,10 @@ window.copyToClipboard = copyToClipboard;
         if (typeof copyToClipboard !== 'undefined') {
             __exports.copyToClipboard = copyToClipboard;
             if (typeof window !== 'undefined') window.copyToClipboard = copyToClipboard;
+        }
+        if (typeof calcLottoAfterTaxPrize !== 'undefined') {
+            __exports.calcLottoAfterTaxPrize = calcLottoAfterTaxPrize;
+            if (typeof window !== 'undefined') window.calcLottoAfterTaxPrize = calcLottoAfterTaxPrize;
         }
     } catch (modErr) {
         console.error('[Module Isolation Error in src/shared/utils.js]:', modErr);
@@ -26482,7 +26506,7 @@ var __M_services_lotto_views_draw_banner = (function() {
     const __exports = {};
     try {
 const { state } = (typeof __M_services_lotto_state !== 'undefined' ? __M_services_lotto_state : {});
-const { getBallColorClass, getDrawDateByRound, getNextSaturdayDate } = (typeof __M_shared_utils !== 'undefined' ? __M_shared_utils : {});
+const { getBallColorClass, getDrawDateByRound, getNextSaturdayDate, calcLottoAfterTaxPrize } = (typeof __M_shared_utils !== 'undefined' ? __M_shared_utils : {});
 const { db } = (typeof __M_shared_db !== 'undefined' ? __M_shared_db : {});
 const { fetchFullPrizeDetailsFromHTML } = (typeof __M_services_lotto_scraper !== 'undefined' ? __M_services_lotto_scraper : {});
 const { evaluateRoundCoreHitReport } = (typeof __M_services_lotto_generator !== 'undefined' ? __M_services_lotto_generator : {});
@@ -26640,11 +26664,14 @@ function renderLatestDrawBanner() {
         if (btnToggle) btnToggle.style.display = 'none';
         if (detailsPanel) detailsPanel.style.display = 'none';
     } else {
-        const eon = (firstPrize / 100000000).toFixed(1);
+        const firstAfterTax = calcLottoAfterTaxPrize(firstPrize);
+        const secondAfterTax = calcLottoAfterTaxPrize(secondPrize);
+        const thirdAfterTax = calcLottoAfterTaxPrize(thirdPrize);
+        const eon = (firstAfterTax / 100000000).toFixed(1);
         if (el_latestPrizeAmount) el_latestPrizeAmount.textContent = `1등 ${eon}억`;
         if (el_latestPrize2Amount) {
-            if (secondPrize > 0) {
-                el_latestPrize2Amount.textContent = `· 2등 ${formatSubPrize(secondPrize)}`;
+            if (secondAfterTax > 0) {
+                el_latestPrize2Amount.textContent = `· 2등 ${formatSubPrize(secondAfterTax)}`;
                 el_latestPrize2Amount.style.display = 'inline';
             } else {
                 el_latestPrize2Amount.textContent = '';
@@ -26652,8 +26679,8 @@ function renderLatestDrawBanner() {
             }
         }
         if (el_latestPrize3Amount) {
-            if (thirdPrize > 0) {
-                el_latestPrize3Amount.textContent = `· 3등 ${formatSubPrize(thirdPrize)}`;
+            if (thirdAfterTax > 0) {
+                el_latestPrize3Amount.textContent = `· 3등 ${formatSubPrize(thirdAfterTax)}`;
                 el_latestPrize3Amount.style.display = 'inline';
             } else {
                 el_latestPrize3Amount.textContent = '';
@@ -26692,24 +26719,34 @@ function renderLatestDrawBanner() {
                 }
                 
                 if (info) {
+                    const p1Gross = (info['1'] && info['1'].prize) ? Number(info['1'].prize) : firstPrize;
+                    const p2Gross = (info['2'] && info['2'].prize) ? Number(info['2'].prize) : secondPrize;
+                    const p3Gross = (info['3'] && info['3'].prize) ? Number(info['3'].prize) : thirdPrize;
+                    const fmtAfterTaxCell = (gross) => {
+                        if (!gross || gross <= 0) return '-';
+                        const net = calcLottoAfterTaxPrize(gross);
+                        return gross <= 2000000
+                            ? `${net.toLocaleString()}원 <span style="font-size:0.68rem; color:#94a3b8; font-weight:500;">(비과세)</span>`
+                            : `${net.toLocaleString()}원 <span style="font-size:0.68rem; color:#94a3b8; font-weight:500;">(세후)</span>`;
+                    };
                     tableBody.innerHTML = `
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #fbbf24;">1등</td>
                             <td style="padding: 8px 12px; color: var(--text-secondary);">6개 번호 일치</td>
                             <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #fff;">${info['1'] ? (info['1'].winners || 0) : state.latestDrawData.firstPrzwnerCo}명</td>
-                            <td style="padding: 8px 12px; text-align: right; color: #fbbf24; font-weight: 800;">${info['1'] ? (info['1'].prizeStr || info['1'].prize.toLocaleString() + '원') : (firstPrize.toLocaleString() + '원')}</td>
+                            <td style="padding: 8px 12px; text-align: right; color: #fbbf24; font-weight: 800;">${fmtAfterTaxCell(p1Gross)}</td>
                         </tr>
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #60a5fa;">2등</td>
                             <td style="padding: 8px 12px; color: var(--text-secondary);">5개 + 보너스 일치</td>
                             <td style="padding: 8px 12px; text-align: right; color: #cbd5e1;">${info['2'] ? (info['2'].winners || 0) : '-'}명</td>
-                            <td style="padding: 8px 12px; text-align: right; color: #60a5fa; font-weight: 700;">${info['2'] ? (info['2'].prizeStr || info['2'].prize.toLocaleString() + '원') : '-'}</td>
+                            <td style="padding: 8px 12px; text-align: right; color: #60a5fa; font-weight: 700;">${fmtAfterTaxCell(p2Gross)}</td>
                         </tr>
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #fb923c;">3등</td>
                             <td style="padding: 8px 12px; color: var(--text-secondary);">5개 번호 일치</td>
                             <td style="padding: 8px 12px; text-align: right; color: #cbd5e1;">${info['3'] ? (info['3'].winners || 0) : '-'}명</td>
-                            <td style="padding: 8px 12px; text-align: right; color: #fb923c; font-weight: 700;">${info['3'] ? (info['3'].prizeStr || info['3'].prize.toLocaleString() + '원') : '-'}</td>
+                            <td style="padding: 8px 12px; text-align: right; color: #fb923c; font-weight: 700;">${fmtAfterTaxCell(p3Gross)}</td>
                         </tr>
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #4ade80;">4등</td>

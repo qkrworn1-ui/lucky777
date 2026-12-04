@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.04.1115",
+  "version": "v2026.12.04.1119",
   "buildDate": "2026-12-04",
-  "description": "feat: compress mobile vertical spacing and card padding across menus",
-  "buildTimestamp": "2026-12-04T11:15:21.730375",
+  "description": "feat: display after-tax net prize amounts for 1st, 2nd, and 3rd ranks in draw banner",
+  "buildTimestamp": "2026-12-04T11:19:41.728230",
   "buildHistory": [
-    {
-      "version": "v2026.12.01.1320",
-      "buildDate": "2026-12-01",
-      "buildTime": "13:20",
-      "buildDateTime": "2026-12-01 13:20",
-      "buildTimestamp": "2026-12-01T13:20:40.704378",
-      "description": "v10 snapshot guard + 17-num UI/prob-table sync"
-    },
     {
       "version": "v2026.12.01.1341",
       "buildDate": "2026-12-01",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-04 11:15",
       "buildTimestamp": "2026-12-04T11:15:21.730375",
       "description": "feat: compress mobile vertical spacing and card padding across menus"
+    },
+    {
+      "version": "v2026.12.04.1119",
+      "buildDate": "2026-12-04",
+      "buildTime": "11:19",
+      "buildDateTime": "2026-12-04 11:19",
+      "buildTimestamp": "2026-12-04T11:19:41.728230",
+      "description": "feat: display after-tax net prize amounts for 1st, 2nd, and 3rd ranks in draw banner"
     }
   ],
-  "buildTime": "11:15",
-  "buildDateTime": "2026-12-04 11:15"
+  "buildTime": "11:19",
+  "buildDateTime": "2026-12-04 11:19"
 }

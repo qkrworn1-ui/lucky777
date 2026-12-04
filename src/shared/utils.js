@@ -333,4 +333,24 @@ export async function copyToClipboard(text, successMsg = '클립보드에 복사
 }
 window.copyToClipboard = copyToClipboard;
 
+/**
+ * 로또 6/45 세후 실수령 당첨금 계산 (2023년~ 비과세 한도 200만 원 기준)
+ * - 200만 원 이하: 비과세 (0%)
+ * - 200만 원 초과 ~ 3억 원 이하: (당첨금 - 1,000원) × 22% (기타소득세 20% + 지방소득세 2%)
+ * - 3억 원 초과: 3억 원까지 22% + 3억 원 초과분 33% (기타소득세 30% + 지방소득세 3%)
+ * @param {number} grossAmount 세전 당첨금(원)
+ * @returns {number} 세후 실수령액(원)
+ */
+export function calcLottoAfterTaxPrize(grossAmount) {
+    const amt = Number(grossAmount) || 0;
+    if (amt <= 0) return 0;
+    if (amt <= 2000000) return amt;
+    const taxable = Math.max(0, amt - 1000);
+    const tax = taxable <= 300000000
+        ? Math.floor(taxable * 0.22)
+        : Math.floor(300000000 * 0.22 + (taxable - 300000000) * 0.33);
+    return Math.max(0, amt - tax);
+}
+window.calcLottoAfterTaxPrize = calcLottoAfterTaxPrize;
+
 

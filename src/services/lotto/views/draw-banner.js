@@ -1,5 +1,5 @@
 import { state } from '../state.js';
-import { getBallColorClass, getDrawDateByRound, getNextSaturdayDate } from '../../../shared/utils.js';
+import { getBallColorClass, getDrawDateByRound, getNextSaturdayDate, calcLottoAfterTaxPrize } from '../../../shared/utils.js';
 import { db } from '../../../shared/db.js';
 import { fetchFullPrizeDetailsFromHTML } from '../scraper.js';
 import { evaluateRoundCoreHitReport } from '../generator.js';
@@ -157,11 +157,14 @@ export function renderLatestDrawBanner() {
         if (btnToggle) btnToggle.style.display = 'none';
         if (detailsPanel) detailsPanel.style.display = 'none';
     } else {
-        const eon = (firstPrize / 100000000).toFixed(1);
+        const firstAfterTax = calcLottoAfterTaxPrize(firstPrize);
+        const secondAfterTax = calcLottoAfterTaxPrize(secondPrize);
+        const thirdAfterTax = calcLottoAfterTaxPrize(thirdPrize);
+        const eon = (firstAfterTax / 100000000).toFixed(1);
         if (el_latestPrizeAmount) el_latestPrizeAmount.textContent = `1등 ${eon}억`;
         if (el_latestPrize2Amount) {
-            if (secondPrize > 0) {
-                el_latestPrize2Amount.textContent = `· 2등 ${formatSubPrize(secondPrize)}`;
+            if (secondAfterTax > 0) {
+                el_latestPrize2Amount.textContent = `· 2등 ${formatSubPrize(secondAfterTax)}`;
                 el_latestPrize2Amount.style.display = 'inline';
             } else {
                 el_latestPrize2Amount.textContent = '';
@@ -169,8 +172,8 @@ export function renderLatestDrawBanner() {
             }
         }
         if (el_latestPrize3Amount) {
-            if (thirdPrize > 0) {
-                el_latestPrize3Amount.textContent = `· 3등 ${formatSubPrize(thirdPrize)}`;
+            if (thirdAfterTax > 0) {
+                el_latestPrize3Amount.textContent = `· 3등 ${formatSubPrize(thirdAfterTax)}`;
                 el_latestPrize3Amount.style.display = 'inline';
             } else {
                 el_latestPrize3Amount.textContent = '';
@@ -209,24 +212,34 @@ export function renderLatestDrawBanner() {
                 }
                 
                 if (info) {
+                    const p1Gross = (info['1'] && info['1'].prize) ? Number(info['1'].prize) : firstPrize;
+                    const p2Gross = (info['2'] && info['2'].prize) ? Number(info['2'].prize) : secondPrize;
+                    const p3Gross = (info['3'] && info['3'].prize) ? Number(info['3'].prize) : thirdPrize;
+                    const fmtAfterTaxCell = (gross) => {
+                        if (!gross || gross <= 0) return '-';
+                        const net = calcLottoAfterTaxPrize(gross);
+                        return gross <= 2000000
+                            ? `${net.toLocaleString()}원 <span style="font-size:0.68rem; color:#94a3b8; font-weight:500;">(비과세)</span>`
+                            : `${net.toLocaleString()}원 <span style="font-size:0.68rem; color:#94a3b8; font-weight:500;">(세후)</span>`;
+                    };
                     tableBody.innerHTML = `
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #fbbf24;">1등</td>
                             <td style="padding: 8px 12px; color: var(--text-secondary);">6개 번호 일치</td>
                             <td style="padding: 8px 12px; text-align: right; font-weight: 700; color: #fff;">${info['1'] ? (info['1'].winners || 0) : state.latestDrawData.firstPrzwnerCo}명</td>
-                            <td style="padding: 8px 12px; text-align: right; color: #fbbf24; font-weight: 800;">${info['1'] ? (info['1'].prizeStr || info['1'].prize.toLocaleString() + '원') : (firstPrize.toLocaleString() + '원')}</td>
+                            <td style="padding: 8px 12px; text-align: right; color: #fbbf24; font-weight: 800;">${fmtAfterTaxCell(p1Gross)}</td>
                         </tr>
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #60a5fa;">2등</td>
                             <td style="padding: 8px 12px; color: var(--text-secondary);">5개 + 보너스 일치</td>
                             <td style="padding: 8px 12px; text-align: right; color: #cbd5e1;">${info['2'] ? (info['2'].winners || 0) : '-'}명</td>
-                            <td style="padding: 8px 12px; text-align: right; color: #60a5fa; font-weight: 700;">${info['2'] ? (info['2'].prizeStr || info['2'].prize.toLocaleString() + '원') : '-'}</td>
+                            <td style="padding: 8px 12px; text-align: right; color: #60a5fa; font-weight: 700;">${fmtAfterTaxCell(p2Gross)}</td>
                         </tr>
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #fb923c;">3등</td>
                             <td style="padding: 8px 12px; color: var(--text-secondary);">5개 번호 일치</td>
                             <td style="padding: 8px 12px; text-align: right; color: #cbd5e1;">${info['3'] ? (info['3'].winners || 0) : '-'}명</td>
-                            <td style="padding: 8px 12px; text-align: right; color: #fb923c; font-weight: 700;">${info['3'] ? (info['3'].prizeStr || info['3'].prize.toLocaleString() + '원') : '-'}</td>
+                            <td style="padding: 8px 12px; text-align: right; color: #fb923c; font-weight: 700;">${fmtAfterTaxCell(p3Gross)}</td>
                         </tr>
                         <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
                             <td style="padding: 8px 12px; font-weight: 800; color: #4ade80;">4등</td>
