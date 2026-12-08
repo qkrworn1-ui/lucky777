@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.08.1131",
+  "version": "v2026.12.08.1150",
   "buildDate": "2026-12-08",
-  "description": "fix: include verified 1250-1253 draws in ledger/state and refresh confirmed list on cloud sync",
-  "buildTimestamp": "2026-12-08T11:31:29.479977",
+  "description": "perf: add tab render-dirty cache, Hedge8 memoization, content-visibility, and defer CDN scripts",
+  "buildTimestamp": "2026-12-08T11:50:51.783557",
   "buildHistory": [
-    {
-      "version": "v2026.12.01.1400.54",
-      "buildDate": "2026-12-01",
-      "buildTime": "14:00",
-      "buildDateTime": "2026-12-01 14:00",
-      "buildTimestamp": "2026-12-01T14:00:54.956614",
-      "description": "feat: sim theoretical expectations + winMask speed optimization"
-    },
     {
       "version": "v2026.12.01.1413",
       "buildDate": "2026-12-01",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-08 11:31",
       "buildTimestamp": "2026-12-08T11:31:29.479977",
       "description": "fix: include verified 1250-1253 draws in ledger/state and refresh confirmed list on cloud sync"
+    },
+    {
+      "version": "v2026.12.08.1150",
+      "buildDate": "2026-12-08",
+      "buildTime": "11:50",
+      "buildDateTime": "2026-12-08 11:50",
+      "buildTimestamp": "2026-12-08T11:50:51.783557",
+      "description": "perf: add tab render-dirty cache, Hedge8 memoization, content-visibility, and defer CDN scripts"
     }
   ],
-  "buildTime": "11:31",
-  "buildDateTime": "2026-12-08 11:31"
+  "buildTime": "11:50",
+  "buildDateTime": "2026-12-08 11:50"
 }

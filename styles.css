@@ -27492,6 +27492,15 @@ html.theme-light #appTopFixedShell #latestDrawBanner .prize-amount-3 {
     }
 }
 
+/* Performance: Skip offscreen layout & paint for heavy list cards */
+.confirmed-round-card,
+.confirmed-receipt-card,
+.review-card,
+.algo-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+}
+
 
 
 

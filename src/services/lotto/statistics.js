@@ -23,6 +23,9 @@ function znorm45(arr, out) {
     }
 }
 
+const _hedge8Cache = new Map();
+let _lastAggregatedStatsKey = null;
+
 /**
  * 🧬 V3_Hedge8_WheelEV 워크포워드 8-전문가 온라인 헤지 스냅샷 생성기 (미래 데이터 누수 0%)
  * - 전문가 8종: dirichlet(α=40), ewma10, ewma30, ewma80, overdue(cap=30), gap_haz, pair_cent, trans12(α=12)
@@ -36,6 +39,13 @@ export function computeWalkForwardHedge8Snapshots(history, maxRound = null) {
         .map(Number)
         .sort((a, b) => a - b);
     const limitR = maxRound || (rounds.length ? rounds[rounds.length - 1] : 1250);
+    const lastR = rounds.length ? rounds[rounds.length - 1] : 0;
+    const lastD = lastR ? src[lastR] : null;
+    const lastSig = lastD ? `${lastD.numbers.join(',')}|${lastD.rank1Winners || lastD.firstPrzwnerCo || 0}` : '';
+    const cacheKey = `${rounds.length}|${lastR}|${limitR}|${lastSig}`;
+    if (_hedge8Cache.has(cacheKey)) {
+        return _hedge8Cache.get(cacheKey);
+    }
 
     const d10 = Math.exp(-Math.LN2 / 10.0);
     const d30 = Math.exp(-Math.LN2 / 30.0);
@@ -325,11 +335,21 @@ export function computeWalkForwardHedge8Snapshots(history, maxRound = null) {
         }
     }
 
-    return { limitR, roundSnapshots, winRoundMap, winCodeMap, expertWeights: latestWeights };
+    const result = { limitR, roundSnapshots, winRoundMap, winCodeMap, expertWeights: latestWeights };
+    if (_hedge8Cache.size > 12) _hedge8Cache.clear();
+    _hedge8Cache.set(cacheKey, result);
+    return result;
 }
 
 /** Recalculate all statistics from mergedHistory */
 export function aggregateAllStatistics() {
+    const rawKeys = Object.keys(state.mergedHistory || {}).map(Number).filter(r => !isNaN(r) && state.mergedHistory[r] && Array.isArray(state.mergedHistory[r].numbers));
+    const maxR = rawKeys.length ? Math.max(...rawKeys) : 0;
+    const lastD = maxR ? state.mergedHistory[maxR] : null;
+    const aggKey = `${rawKeys.length}|${maxR}|${lastD ? lastD.numbers.join(',') : ''}|${lastD ? (lastD.rank1Winners || lastD.firstPrzwnerCo || 0) : 0}`;
+    if (_lastAggregatedStatsKey === aggKey && state.DYNAMIC_ROUND_SCORE && state.DYNAMIC_ROUND_SCORE[1]) {
+        return;
+    }
     state.allNumbers.forEach(n => {
         state.HISTORICAL_FREQUENCY[n] = 0;
         state.EWMA_FREQUENCY[n] = 0;
@@ -446,6 +466,7 @@ export function aggregateAllStatistics() {
         state.CROWD_AVOIDANCE_SCORE[n] = crowdAvoid;
         state.DYNAMIC_ROUND_SCORE[n] = nextSnap ? nextSnap.dynScore[n] : 1.0;
     });
+    _lastAggregatedStatsKey = aggKey;
 }
 
 /** Reclassify HOT/COLD/OVERDUE groups based on current frequency data */

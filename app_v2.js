@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.08.1131 - BUILD_DATE: 2026-12-08] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.08.1150 - BUILD_DATE: 2026-12-08] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.08.1131)
+ * Lucky777 Smart Bundle (v2026.12.08.1150)
  */
 
 
@@ -21524,6 +21524,9 @@ function znorm45(arr, out) {
     }
 }
 
+const _hedge8Cache = new Map();
+let _lastAggregatedStatsKey = null;
+
 /**
  * 🧬 V3_Hedge8_WheelEV 워크포워드 8-전문가 온라인 헤지 스냅샷 생성기 (미래 데이터 누수 0%)
  * - 전문가 8종: dirichlet(α=40), ewma10, ewma30, ewma80, overdue(cap=30), gap_haz, pair_cent, trans12(α=12)
@@ -21537,6 +21540,13 @@ function computeWalkForwardHedge8Snapshots(history, maxRound = null) {
         .map(Number)
         .sort((a, b) => a - b);
     const limitR = maxRound || (rounds.length ? rounds[rounds.length - 1] : 1250);
+    const lastR = rounds.length ? rounds[rounds.length - 1] : 0;
+    const lastD = lastR ? src[lastR] : null;
+    const lastSig = lastD ? `${lastD.numbers.join(',')}|${lastD.rank1Winners || lastD.firstPrzwnerCo || 0}` : '';
+    const cacheKey = `${rounds.length}|${lastR}|${limitR}|${lastSig}`;
+    if (_hedge8Cache.has(cacheKey)) {
+        return _hedge8Cache.get(cacheKey);
+    }
 
     const d10 = Math.exp(-Math.LN2 / 10.0);
     const d30 = Math.exp(-Math.LN2 / 30.0);
@@ -21826,11 +21836,21 @@ function computeWalkForwardHedge8Snapshots(history, maxRound = null) {
         }
     }
 
-    return { limitR, roundSnapshots, winRoundMap, winCodeMap, expertWeights: latestWeights };
+    const result = { limitR, roundSnapshots, winRoundMap, winCodeMap, expertWeights: latestWeights };
+    if (_hedge8Cache.size > 12) _hedge8Cache.clear();
+    _hedge8Cache.set(cacheKey, result);
+    return result;
 }
 
 /** Recalculate all statistics from mergedHistory */
 function aggregateAllStatistics() {
+    const rawKeys = Object.keys(state.mergedHistory || {}).map(Number).filter(r => !isNaN(r) && state.mergedHistory[r] && Array.isArray(state.mergedHistory[r].numbers));
+    const maxR = rawKeys.length ? Math.max(...rawKeys) : 0;
+    const lastD = maxR ? state.mergedHistory[maxR] : null;
+    const aggKey = `${rawKeys.length}|${maxR}|${lastD ? lastD.numbers.join(',') : ''}|${lastD ? (lastD.rank1Winners || lastD.firstPrzwnerCo || 0) : 0}`;
+    if (_lastAggregatedStatsKey === aggKey && state.DYNAMIC_ROUND_SCORE && state.DYNAMIC_ROUND_SCORE[1]) {
+        return;
+    }
     state.allNumbers.forEach(n => {
         state.HISTORICAL_FREQUENCY[n] = 0;
         state.EWMA_FREQUENCY[n] = 0;
@@ -21947,6 +21967,7 @@ function aggregateAllStatistics() {
         state.CROWD_AVOIDANCE_SCORE[n] = crowdAvoid;
         state.DYNAMIC_ROUND_SCORE[n] = nextSnap ? nextSnap.dynScore[n] : 1.0;
     });
+    _lastAggregatedStatsKey = aggKey;
 }
 
 /** Reclassify HOT/COLD/OVERDUE groups based on current frequency data */
@@ -56207,6 +56228,43 @@ async function initLottoService(force = false) {
 }
 
 let _lottoTabRenderTimer = null;
+const _tabRenderSignature = {};
+
+function invalidateTabRenderCache(tabId = null) {
+    if (tabId) {
+        delete _tabRenderSignature[tabId];
+        const el = typeof document !== 'undefined' ? document.getElementById(tabId) : null;
+        if (el && el.dataset) delete el.dataset.renderedOnce;
+    } else {
+        Object.keys(_tabRenderSignature).forEach(k => delete _tabRenderSignature[k]);
+        if (typeof document !== 'undefined') {
+            document.querySelectorAll('.tab-content').forEach(el => {
+                if (el.dataset) delete el.dataset.renderedOnce;
+            });
+        }
+    }
+}
+if (typeof window !== 'undefined') {
+    window.invalidateTabRenderCache = invalidateTabRenderCache;
+}
+
+function getTabRenderSignature(target) {
+    try {
+        const auth = (typeof SafeAuth !== 'undefined' && SafeAuth.get)
+            ? String(SafeAuth.get() || '')
+            : ((typeof window !== 'undefined' && window.SafeAuth && window.SafeAuth.get) ? String(window.SafeAuth.get() || '') : 'guest');
+        const maxR = (state && state.mergedHistory) ? Object.keys(state.mergedHistory).length : 0;
+        const latestDrw = (state && state.latestDrawData) ? (state.latestDrawData.drwNo || 0) : 0;
+        const ledgerCount = (state && state.globalLedger) ? Object.keys(state.globalLedger).length : 0;
+        const savedLen = (state && state.savedCombinations) ? state.savedCombinations.length : 0;
+        const mapLen = (state && state.allUsersPurchasesMap) ? Object.keys(state.allUsersPurchasesMap).length : 0;
+        let localLedgerLen = 0;
+        try { localLedgerLen = (SafeLocalStorage.getItem('lotto_ledger') || '').length; } catch(e) {}
+        return `${target}|${auth}|${maxR}|${latestDrw}|${ledgerCount}|${savedLen}|${mapLen}|${localLedgerLen}`;
+    } catch(e) {
+        return String(Date.now());
+    }
+}
 
 /**
  * 👑 관리자 전용: 메뉴(탭) 이동 시 모든 탭의 조회 대상을 항상 '관리자 본인' 계정으로 안전하게 자동 복귀
@@ -56337,26 +56395,26 @@ function switchLottoTab(target) {
         }
     });
 
-    // 3-1. Scroll active tab button horizontally into center view on mobile devices
+    // 3-1. Scroll active tab button horizontally into center view on mobile devices (instant to avoid layout thrashing)
     const activeTabBtn = document.querySelector(`.tab-btn[data-tab="${target}"]`);
     if (activeTabBtn && typeof activeTabBtn.scrollIntoView === 'function') {
         try {
-            activeTabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            activeTabBtn.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
         } catch(e) {}
     }
 
-    // 3-2. Smoothly align viewport to the top of tab content if user is scrolled down
+    // 3-2. Align viewport to the top of tab content if user is scrolled down
     try {
         const scrollBody = document.getElementById('appScrollableBody');
         if (scrollBody) {
-            scrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+            scrollBody.scrollTo({ top: 0, behavior: 'auto' });
         } else {
             const navWrapper = document.getElementById('tabNavStickyWrapper') || document.querySelector('.tab-nav');
             if (navWrapper && typeof window !== 'undefined') {
                 const navTop = navWrapper.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0);
                 const currentScroll = window.pageYOffset || document.documentElement.scrollTop || 0;
                 if (currentScroll > navTop + 5) {
-                    window.scrollTo({ top: navTop, behavior: 'smooth' });
+                    window.scrollTo({ top: navTop, behavior: 'auto' });
                 }
             }
         }
@@ -56380,75 +56438,60 @@ function switchLottoTab(target) {
         clearTimeout(_lottoTabRenderTimer);
     }
 
+    const runDeferredTabRender = () => {
+        if (typeof window !== 'undefined' && window.__currentLottoTab !== target) {
+            return; // Target changed while waiting, skip stale render
+        }
+
+        const targetEl = typeof document !== 'undefined' ? document.getElementById(target) : null;
+        const sig = getTabRenderSignature(target);
+        const skipHeavyRender = (target !== 'tab-generator') &&
+            targetEl && targetEl.dataset && targetEl.dataset.renderedOnce === '1' &&
+            _tabRenderSignature[target] === sig;
+
+        if (skipHeavyRender) {
+            return;
+        }
+
+        try {
+            if (target === 'tab-generator') {
+                if (typeof updateSavedCount === 'function') updateSavedCount();
+                if (typeof renderSavedList === 'function') renderSavedList();
+            } else if (target === 'tab-algorithms') {
+                if (typeof renderAlgorithmsTab === 'function') renderAlgorithmsTab();
+            } else if (target === 'tab-simulation') {
+                if (typeof populateSimRoundSelector === 'function') populateSimRoundSelector();
+                if (typeof renderSimulationTab === 'function') renderSimulationTab();
+            } else if (target === 'tab-wheeling') {
+                if (typeof renderWheelingSelector === 'function') renderWheelingSelector();
+                if (typeof renderWheelingResults === 'function') renderWheelingResults();
+            } else if (target === 'tab-verify-evolution') {
+                if (typeof renderVerificationTab === 'function') renderVerificationTab();
+            } else if (target === 'tab-dashboard') {
+                if (typeof renderDashboardCharts === 'function') renderDashboardCharts();
+            } else if (target === 'tab-history') {
+                if (typeof setupHistoryTabEvents === 'function') setupHistoryTabEvents();
+                if (typeof renderHistoryTab === 'function') renderHistoryTab();
+            } else if (target === 'tab-review') {
+                if (typeof renderReviewTab === 'function') renderReviewTab();
+            } else if (target === 'tab-confirmed-list') {
+                if (typeof renderConfirmedPurchasesList === 'function') renderConfirmedPurchasesList();
+            }
+            if (targetEl && targetEl.dataset) {
+                targetEl.dataset.renderedOnce = '1';
+                _tabRenderSignature[target] = sig;
+            }
+        } catch(err) {
+            console.error(`[Error rendering tab: ${target}]`, err);
+        }
+    };
+
     if (typeof requestAnimationFrame !== 'undefined') {
         requestAnimationFrame(() => {
-            _lottoTabRenderTimer = setTimeout(() => {
-                if (typeof window !== 'undefined' && window.__currentLottoTab !== target) {
-                    return; // Target changed while waiting, skip stale render
-                }
-
-                try {
-                    if (target === 'tab-generator') {
-                        if (typeof updateSavedCount === 'function') updateSavedCount();
-                        if (typeof renderSavedList === 'function') renderSavedList();
-                    } else if (target === 'tab-algorithms') {
-                        if (typeof renderAlgorithmsTab === 'function') renderAlgorithmsTab();
-                    } else if (target === 'tab-simulation') {
-                        if (typeof populateSimRoundSelector === 'function') populateSimRoundSelector();
-                        if (typeof renderSimulationTab === 'function') renderSimulationTab();
-                    } else if (target === 'tab-wheeling') {
-                        if (typeof renderWheelingSelector === 'function') renderWheelingSelector();
-                        if (typeof renderWheelingResults === 'function') renderWheelingResults();
-                    } else if (target === 'tab-verify-evolution') {
-                        if (typeof renderVerificationTab === 'function') renderVerificationTab();
-                    } else if (target === 'tab-dashboard') {
-                        if (typeof renderDashboardCharts === 'function') renderDashboardCharts();
-                    } else if (target === 'tab-history') {
-                        if (typeof setupHistoryTabEvents === 'function') setupHistoryTabEvents();
-                        if (typeof renderHistoryTab === 'function') renderHistoryTab();
-                    } else if (target === 'tab-review') {
-                        if (typeof renderReviewTab === 'function') renderReviewTab();
-                    } else if (target === 'tab-confirmed-list') {
-                        if (typeof renderConfirmedPurchasesList === 'function') renderConfirmedPurchasesList();
-                    }
-                } catch(err) {
-                    console.error(`[Error rendering tab: ${target}]`, err);
-                }
-            }, 30);
+            _lottoTabRenderTimer = setTimeout(runDeferredTabRender, 16);
         });
     } else {
-        _lottoTabRenderTimer = setTimeout(() => {
-            if (typeof window !== 'undefined' && window.__currentLottoTab !== target) {
-                return;
-            }
-            try {
-                if (target === 'tab-generator') {
-                    if (typeof updateSavedCount === 'function') updateSavedCount();
-                    if (typeof renderSavedList === 'function') renderSavedList();
-                } else if (target === 'tab-algorithms') {
-                    if (typeof renderAlgorithmsTab === 'function') renderAlgorithmsTab();
-                } else if (target === 'tab-simulation') {
-                    if (typeof populateSimRoundSelector === 'function') populateSimRoundSelector();
-                    if (typeof renderSimulationTab === 'function') renderSimulationTab();
-                } else if (target === 'tab-wheeling') {
-                    if (typeof renderWheelingSelector === 'function') renderWheelingSelector();
-                    if (typeof renderWheelingResults === 'function') renderWheelingResults();
-                } else if (target === 'tab-verify-evolution') {
-                    if (typeof renderVerificationTab === 'function') renderVerificationTab();
-                } else if (target === 'tab-dashboard') {
-                    if (typeof renderDashboardCharts === 'function') renderDashboardCharts();
-                } else if (target === 'tab-history') {
-                    if (typeof setupHistoryTabEvents === 'function') setupHistoryTabEvents();
-                    if (typeof renderHistoryTab === 'function') renderHistoryTab();
-                } else if (target === 'tab-review') {
-                    if (typeof renderReviewTab === 'function') renderReviewTab();
-                } else if (target === 'tab-confirmed-list') {
-                    if (typeof renderConfirmedPurchasesList === 'function') renderConfirmedPurchasesList();
-                }
-            } catch(err) {
-                console.error(`[Error rendering tab: ${target}]`, err);
-            }
-        }, 30);
+        _lottoTabRenderTimer = setTimeout(runDeferredTabRender, 16);
     }
 }
 
@@ -56535,6 +56578,10 @@ if (typeof window !== 'undefined') {
         if (typeof initLottoService !== 'undefined') {
             __exports.initLottoService = initLottoService;
             if (typeof window !== 'undefined') window.initLottoService = initLottoService;
+        }
+        if (typeof invalidateTabRenderCache !== 'undefined') {
+            __exports.invalidateTabRenderCache = invalidateTabRenderCache;
+            if (typeof window !== 'undefined') window.invalidateTabRenderCache = invalidateTabRenderCache;
         }
         if (typeof resetAdminViewingUserToSelf !== 'undefined') {
             __exports.resetAdminViewingUserToSelf = resetAdminViewingUserToSelf;
