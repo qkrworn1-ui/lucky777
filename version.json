@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.04.1149",
-  "buildDate": "2026-12-04",
-  "description": "feat: show explicit 세후금액 badge in pinned draw banner",
-  "buildTimestamp": "2026-12-04T11:49:00.866336",
+  "version": "v2026.12.08.1131",
+  "buildDate": "2026-12-08",
+  "description": "fix: include verified 1250-1253 draws in ledger/state and refresh confirmed list on cloud sync",
+  "buildTimestamp": "2026-12-08T11:31:29.479977",
   "buildHistory": [
-    {
-      "version": "v2026.12.01.1400",
-      "buildDate": "2026-12-01",
-      "buildTime": "14:00",
-      "buildDateTime": "2026-12-01 14:00",
-      "buildTimestamp": "2026-12-01T14:00:26.933707",
-      "description": "feat: sim theoretical expectations + winMask speed optimization"
-    },
     {
       "version": "v2026.12.01.1400.54",
       "buildDate": "2026-12-01",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-04 11:49",
       "buildTimestamp": "2026-12-04T11:49:00.866336",
       "description": "feat: show explicit 세후금액 badge in pinned draw banner"
+    },
+    {
+      "version": "v2026.12.08.1131",
+      "buildDate": "2026-12-08",
+      "buildTime": "11:31",
+      "buildDateTime": "2026-12-08 11:31",
+      "buildTimestamp": "2026-12-08T11:31:29.479977",
+      "description": "fix: include verified 1250-1253 draws in ledger/state and refresh confirmed list on cloud sync"
     }
   ],
-  "buildTime": "11:49",
-  "buildDateTime": "2026-12-04 11:49"
+  "buildTime": "11:31",
+  "buildDateTime": "2026-12-08 11:31"
 }

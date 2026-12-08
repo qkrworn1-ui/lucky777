@@ -1,4 +1,4 @@
-import { state, applyNewDrawData } from '../state.js';
+import { state, applyNewDrawData, initHistory } from '../state.js';
 import { db } from '../../../shared/db.js';
 import { showToast, removeUndefined, isSystemOrDummyUser } from '../../../shared/utils.js';
 import { UserContextManager } from '../../../shared/user-context.js';
@@ -138,13 +138,19 @@ export async function autoSyncMissingDraws(showModal = false) {
     }
 
     // 0. Pre-sync extra_history from Firestore if db is available (fast 800ms timeout)
+    let preSyncedFromCloud = false;
+    const prevMaxBeforeCloud = state.mergedHistory
+        ? Math.max(...Object.keys(state.mergedHistory).map(Number).filter(n => !isNaN(n)), 1237)
+        : 1237;
     if (typeof db !== 'undefined' && db && typeof db.get === 'function') {
         try {
             const extraDoc = await db.get('lotto_draw_history', 'extra_history', 800);
             if (extraDoc && typeof extraDoc === 'object' && Object.keys(extraDoc).length > 0) {
                 state.lottoExtraHistory = { ...(state.lottoExtraHistory || {}), ...extraDoc };
                 try { localStorage.setItem('lotto_extra_history', JSON.stringify(state.lottoExtraHistory)); } catch(e) {}
-                state.mergedHistory = typeof LOTTO_HISTORY !== 'undefined' ? { ...LOTTO_HISTORY, ...state.lottoExtraHistory } : { ...state.lottoExtraHistory };
+                initHistory();
+                const nextMaxAfterCloud = Math.max(...Object.keys(state.mergedHistory).map(Number).filter(n => !isNaN(n)), 1237);
+                if (nextMaxAfterCloud > prevMaxBeforeCloud) preSyncedFromCloud = true;
             }
         } catch (e) {
             console.warn('[Sync] Firestore pre-sync note:', e);
@@ -165,6 +171,14 @@ export async function autoSyncMissingDraws(showModal = false) {
             appendScrapingLog(`📡 [회차 검증] 보유 최신: 제 ${currentMaxRound}회 ➔ 차기 추첨 대상: 제 ${targetRound}회`, 'info');
         }
         const repairedCount = await repairMissingPrizeHistory(showModal);
+        if (preSyncedFromCloud || repairedCount > 0) {
+            recalculateGroups();
+            state.latestDrawData = null;
+            renderLatestDrawBanner();
+            if (typeof renderConfirmedPurchasesList === 'function') {
+                renderConfirmedPurchasesList();
+            }
+        }
         const drawDate = typeof getRoundDrawDateTime === 'function' ? getRoundDrawDateTime(targetRound) : null;
         const dateStr = drawDate ? `${drawDate.getFullYear()}.${String(drawDate.getMonth() + 1).padStart(2, '0')}.${String(drawDate.getDate()).padStart(2, '0')}` : '';
 

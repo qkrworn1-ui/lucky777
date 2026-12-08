@@ -3849,7 +3849,15 @@ export function getSafeActualDraw(round) {
 
         1248: { numbers: [16, 18, 27, 36, 38, 42], bonus: 22, rank1Winners: 15, rank1Prize: 1933658450, rank2Winners: 91, rank2Prize: 53122485, rank3Winners: 3265, rank3Prize: 1480597, rank4Winners: 167745, rank4Prize: 50000, rank5Winners: 2723467, rank5Prize: 5000, date: '2026-10-31' },
 
-        1249: { numbers: [2, 11, 16, 25, 34, 35], bonus: 14, rank1Winners: 14, rank1Prize: 2025045509, rank2Winners: 93, rank2Prize: 50807594, rank3Winners: 3550, rank3Prize: 1331016, rank4Winners: 162101, rank4Prize: 50000, rank5Winners: 2634961, rank5Prize: 5000, date: '2026-11-07' }
+        1249: { numbers: [2, 11, 16, 25, 34, 35], bonus: 14, rank1Winners: 14, rank1Prize: 2025045509, rank2Winners: 93, rank2Prize: 50807594, rank3Winners: 3550, rank3Prize: 1331016, rank4Winners: 162101, rank4Prize: 50000, rank5Winners: 2634961, rank5Prize: 5000, date: '2026-11-07' },
+
+        1250: { numbers: [1, 5, 18, 23, 27, 28], bonus: 8, rank1Winners: 9, rank1Prize: 3103164459, rank2Winners: 100, rank2Prize: 46547467, rank3Winners: 3120, rank3Prize: 1491906, rank4Winners: 156721, rank4Prize: 50000, rank5Winners: 2658318, rank5Prize: 5000, date: '2026-11-14' },
+
+        1251: { numbers: [14, 18, 19, 29, 40, 45], bonus: 1, rank1Winners: 14, rank1Prize: 2068843286, rank2Winners: 96, rank2Prize: 50284386, rank3Winners: 2851, rank3Prize: 1693196, rank4Winners: 146963, rank4Prize: 50000, rank5Winners: 2505977, rank5Prize: 5000, date: '2026-11-21' },
+
+        1252: { numbers: [9, 19, 23, 28, 33, 44], bonus: 43, rank1Winners: 16, rank1Prize: 1759099758, rank2Winners: 84, rank2Prize: 55844437, rank3Winners: 3704, rank3Prize: 1266451, rank4Winners: 166907, rank4Prize: 50000, rank5Winners: 2692452, rank5Prize: 5000, date: '2026-11-28' },
+
+        1253: { numbers: [6, 12, 16, 20, 32, 41], bonus: 18, rank1Winners: 16, rank1Prize: 1681434985, rank2Winners: 89, rank2Prize: 50380075, rank3Winners: 3799, rank3Prize: 1180265, rank4Winners: 167446, rank4Prize: 50000, rank5Winners: 2664568, rank5Prize: 5000, date: '2026-12-05' }
 
     };
 

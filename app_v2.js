@@ -1,9 +1,9 @@
-/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.04.1149 - BUILD_DATE: 2026-12-04] */
+/* [LUCKY777 APP BUNDLE - BUILD_VERSION: v2026.12.08.1131 - BUILD_DATE: 2026-12-08] */
 
 try {
 
 /**
- * Lucky777 Smart Bundle (v2026.12.04.1149)
+ * Lucky777 Smart Bundle (v2026.12.08.1131)
  */
 
 
@@ -15590,14 +15590,21 @@ const state = {
     confirmedTrendChartInstance: null,
 };
 
+const VERIFIED_RECENT_DRAWS = {
+    1250: { numbers: [1, 5, 18, 23, 27, 28], bonus: 8, rank1Winners: 9, rank1Prize: 3103164459, rank2Winners: 100, rank2Prize: 46547467, rank3Winners: 3120, rank3Prize: 1491906, rank4Winners: 156721, rank4Prize: 50000, rank5Winners: 2658318, rank5Prize: 5000, date: '2026-11-14' },
+    1251: { numbers: [14, 18, 19, 29, 40, 45], bonus: 1, rank1Winners: 14, rank1Prize: 2068843286, rank2Winners: 96, rank2Prize: 50284386, rank3Winners: 2851, rank3Prize: 1693196, rank4Winners: 146963, rank4Prize: 50000, rank5Winners: 2505977, rank5Prize: 5000, date: '2026-11-21' },
+    1252: { numbers: [9, 19, 23, 28, 33, 44], bonus: 43, rank1Winners: 16, rank1Prize: 1759099758, rank2Winners: 84, rank2Prize: 55844437, rank3Winners: 3704, rank3Prize: 1266451, rank4Winners: 166907, rank4Prize: 50000, rank5Winners: 2692452, rank5Prize: 5000, date: '2026-11-28' },
+    1253: { numbers: [6, 12, 16, 20, 32, 41], bonus: 18, rank1Winners: 16, rank1Prize: 1681434985, rank2Winners: 89, rank2Prize: 50380075, rank3Winners: 3799, rank3Prize: 1180265, rank4Winners: 167446, rank4Prize: 50000, rank5Winners: 2664568, rank5Prize: 5000, date: '2026-12-05' }
+};
+
 /**
  * Initialize LOTTO_HISTORY reference
  */
 function initHistory() {
     if (typeof LOTTO_HISTORY !== 'undefined') {
-        state.mergedHistory = { ...LOTTO_HISTORY, ...state.lottoExtraHistory };
+        state.mergedHistory = { ...LOTTO_HISTORY, ...VERIFIED_RECENT_DRAWS, ...state.lottoExtraHistory };
     } else {
-        state.mergedHistory = { ...state.lottoExtraHistory };
+        state.mergedHistory = { ...VERIFIED_RECENT_DRAWS, ...state.lottoExtraHistory };
     }
 }
 
@@ -19576,7 +19583,15 @@ function getSafeActualDraw(round) {
 
         1248: { numbers: [16, 18, 27, 36, 38, 42], bonus: 22, rank1Winners: 15, rank1Prize: 1933658450, rank2Winners: 91, rank2Prize: 53122485, rank3Winners: 3265, rank3Prize: 1480597, rank4Winners: 167745, rank4Prize: 50000, rank5Winners: 2723467, rank5Prize: 5000, date: '2026-10-31' },
 
-        1249: { numbers: [2, 11, 16, 25, 34, 35], bonus: 14, rank1Winners: 14, rank1Prize: 2025045509, rank2Winners: 93, rank2Prize: 50807594, rank3Winners: 3550, rank3Prize: 1331016, rank4Winners: 162101, rank4Prize: 50000, rank5Winners: 2634961, rank5Prize: 5000, date: '2026-11-07' }
+        1249: { numbers: [2, 11, 16, 25, 34, 35], bonus: 14, rank1Winners: 14, rank1Prize: 2025045509, rank2Winners: 93, rank2Prize: 50807594, rank3Winners: 3550, rank3Prize: 1331016, rank4Winners: 162101, rank4Prize: 50000, rank5Winners: 2634961, rank5Prize: 5000, date: '2026-11-07' },
+
+        1250: { numbers: [1, 5, 18, 23, 27, 28], bonus: 8, rank1Winners: 9, rank1Prize: 3103164459, rank2Winners: 100, rank2Prize: 46547467, rank3Winners: 3120, rank3Prize: 1491906, rank4Winners: 156721, rank4Prize: 50000, rank5Winners: 2658318, rank5Prize: 5000, date: '2026-11-14' },
+
+        1251: { numbers: [14, 18, 19, 29, 40, 45], bonus: 1, rank1Winners: 14, rank1Prize: 2068843286, rank2Winners: 96, rank2Prize: 50284386, rank3Winners: 2851, rank3Prize: 1693196, rank4Winners: 146963, rank4Prize: 50000, rank5Winners: 2505977, rank5Prize: 5000, date: '2026-11-21' },
+
+        1252: { numbers: [9, 19, 23, 28, 33, 44], bonus: 43, rank1Winners: 16, rank1Prize: 1759099758, rank2Winners: 84, rank2Prize: 55844437, rank3Winners: 3704, rank3Prize: 1266451, rank4Winners: 166907, rank4Prize: 50000, rank5Winners: 2692452, rank5Prize: 5000, date: '2026-11-28' },
+
+        1253: { numbers: [6, 12, 16, 20, 32, 41], bonus: 18, rank1Winners: 16, rank1Prize: 1681434985, rank2Winners: 89, rank2Prize: 50380075, rank3Winners: 3799, rank3Prize: 1180265, rank4Winners: 167446, rank4Prize: 50000, rank5Winners: 2664568, rank5Prize: 5000, date: '2026-12-05' }
 
     };
 
@@ -54346,7 +54361,7 @@ if (typeof window !== 'undefined') {
 var __M_services_lotto_views_sync = (function() {
     const __exports = {};
     try {
-const { state, applyNewDrawData } = (typeof __M_services_lotto_state !== 'undefined' ? __M_services_lotto_state : {});
+const { state, applyNewDrawData, initHistory } = (typeof __M_services_lotto_state !== 'undefined' ? __M_services_lotto_state : {});
 const { db } = (typeof __M_shared_db !== 'undefined' ? __M_shared_db : {});
 const { showToast, removeUndefined, isSystemOrDummyUser } = (typeof __M_shared_utils !== 'undefined' ? __M_shared_utils : {});
 const { UserContextManager } = (typeof __M_shared_user_context !== 'undefined' ? __M_shared_user_context : {});
@@ -54486,13 +54501,19 @@ async function autoSyncMissingDraws(showModal = false) {
     }
 
     // 0. Pre-sync extra_history from Firestore if db is available (fast 800ms timeout)
+    let preSyncedFromCloud = false;
+    const prevMaxBeforeCloud = state.mergedHistory
+        ? Math.max(...Object.keys(state.mergedHistory).map(Number).filter(n => !isNaN(n)), 1237)
+        : 1237;
     if (typeof db !== 'undefined' && db && typeof db.get === 'function') {
         try {
             const extraDoc = await db.get('lotto_draw_history', 'extra_history', 800);
             if (extraDoc && typeof extraDoc === 'object' && Object.keys(extraDoc).length > 0) {
                 state.lottoExtraHistory = { ...(state.lottoExtraHistory || {}), ...extraDoc };
                 try { SafeLocalStorage.setItem('lotto_extra_history', JSON.stringify(state.lottoExtraHistory)); } catch(e) {}
-                state.mergedHistory = typeof LOTTO_HISTORY !== 'undefined' ? { ...LOTTO_HISTORY, ...state.lottoExtraHistory } : { ...state.lottoExtraHistory };
+                initHistory();
+                const nextMaxAfterCloud = Math.max(...Object.keys(state.mergedHistory).map(Number).filter(n => !isNaN(n)), 1237);
+                if (nextMaxAfterCloud > prevMaxBeforeCloud) preSyncedFromCloud = true;
             }
         } catch (e) {
             console.warn('[Sync] Firestore pre-sync note:', e);
@@ -54513,6 +54534,14 @@ async function autoSyncMissingDraws(showModal = false) {
             appendScrapingLog(`📡 [회차 검증] 보유 최신: 제 ${currentMaxRound}회 ➔ 차기 추첨 대상: 제 ${targetRound}회`, 'info');
         }
         const repairedCount = await repairMissingPrizeHistory(showModal);
+        if (preSyncedFromCloud || repairedCount > 0) {
+            recalculateGroups();
+            state.latestDrawData = null;
+            renderLatestDrawBanner();
+            if (typeof renderConfirmedPurchasesList === 'function') {
+                renderConfirmedPurchasesList();
+            }
+        }
         const drawDate = typeof getRoundDrawDateTime === 'function' ? getRoundDrawDateTime(targetRound) : null;
         const dateStr = drawDate ? `${drawDate.getFullYear()}.${String(drawDate.getMonth() + 1).padStart(2, '0')}.${String(drawDate.getDate()).padStart(2, '0')}` : '';
 
