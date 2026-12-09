@@ -144,6 +144,7 @@ export function exitHistoryIsolation(wasIsolated) {
 }
 
 export const ALGO_REVISION_3B = 'v2026.11_3b_17wheel_core7_v10';
+export const ALGO_REVISION_3B_ALT3 = 'v2026.12_3b_17wheel_core7_alt3';
 
 export function hasConfirmedLedgerForRound(userId, roundNum) {
     const cleanU = String(userId || '').trim().toLowerCase();
@@ -172,7 +173,8 @@ export function isRound1251UpgradePending(snap, roundNum, userId) {
     const r = Number(roundNum);
     if ((r !== 1251 && r < 1253) || !snap || typeof snap !== 'object') return false;
     if (r >= 1253 && state.mergedHistory && state.mergedHistory[r]) return false;
-    if (snap.algoRevision === ALGO_REVISION_3B) return false;
+    const expectedRev = (r >= 1254) ? ALGO_REVISION_3B_ALT3 : ALGO_REVISION_3B;
+    if (snap.algoRevision === expectedRev) return false;
     if (hasConfirmedLedgerForRound(userId, r)) return false;
     return true;
 }
@@ -369,7 +371,14 @@ const _PLAN_A_CORE_SLOTS_3B = new Int8Array([
     2, 2, 2, 2, 2, 2, 1, 1, 1, 1
 ]);
 
-function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = null, isPastHistoricalWinFn = null, core7Nums = null) {
+// 대안 3 (1254회+): 핵심7 직결 7C6 유지 + 핵심5+보조Top4 스나이핑 3게임 편입 (다중당첨·ROI 극대화)
+const _PLAN_A_CORE_SLOTS_3B_ALT3 = new Int8Array([
+    6, 6, 6, 6, 6, 6, 6, 5, 5, 5,
+    4, 4, 3, 3, 3, 3, 3, 3, 3, 3,
+    2, 2, 2, 2, 2, 2, 2, 1, 1, 1
+]);
+
+function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = null, isPastHistoricalWinFn = null, core7Nums = null, topSup4Nums = null, slotPlan = _PLAN_A_CORE_SLOTS_3B) {
     const liveHistCodeSet = !isPastHistoricalWinFn ? _getLiveHistWinCodeSet() : null;
     const isCodeCheckFn = !!(isPastHistoricalWinFn && isPastHistoricalWinFn.__isCodeFn);
     const hasHistCheck = typeof isPastHistoricalWinFn === 'function';
@@ -482,6 +491,8 @@ function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = 
     const isCoreIdx = new Uint8Array(P_LEN);
     const coreIdxList = new Int8Array(7);
     const supIdxList = new Int8Array(10);
+    const topSup4IdxList = new Int8Array(4);
+    let topSup4Len = 0;
     if (Array.isArray(pinnedTopCombos) && pinnedTopCombos.length > 0 && Array.isArray(core7Nums) && core7Nums.length === 7) {
         const coreIdxArr = core7Nums.map(n => pool16.indexOf(n)).filter(i => i >= 0);
         if (coreIdxArr.length === 7) {
@@ -504,6 +515,14 @@ function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = 
                     if (isCoreIdx[k]) coreIdxList[ci++] = k;
                     else supIdxList[si++] = k;
                 }
+                if (Array.isArray(topSup4Nums) && topSup4Nums.length > 0) {
+                    for (const sn of topSup4Nums) {
+                        const sIdx = pool16.indexOf(sn);
+                        if (sIdx >= 0 && !isCoreIdx[sIdx] && topSup4Len < 4) {
+                            topSup4IdxList[topSup4Len++] = sIdx;
+                        }
+                    }
+                }
             }
         }
     }
@@ -516,7 +535,7 @@ function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = 
 
     // Phase 1: Quota-Guided Covering Greedy Construction (30 games across all Core+Support splits)
     for (let gIdx = gameCount; gIdx < 30; gIdx++) {
-        const needC = hasPinnedSlot ? _PLAN_A_CORE_SLOTS_3B[gIdx] : -1;
+        const needC = hasPinnedSlot ? slotPlan[gIdx] : -1;
         const needS = hasPinnedSlot ? (6 - needC) : -1;
 
         let b0 = -1, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0;
@@ -562,18 +581,30 @@ function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = 
                     cW -= weights[pk];
                     coreRem[selPos] = coreRem[--remCLen];
                 }
-                for (let step = 0; step < needS; step++) {
-                    if (sW <= 0) break;
-                    let r = rng() * sW;
-                    let selPos = remSLen - 1;
-                    for (let j = 0; j < remSLen; j++) {
-                        r -= weights[supRem[j]];
-                        if (r <= 0) { selPos = j; break; }
+                if (needC === 5 && needS === 1 && topSup4Len > 0) {
+                    let topSW = 0;
+                    for (let j = 0; j < topSup4Len; j++) topSW += weights[topSup4IdxList[j]];
+                    let r = rng() * topSW;
+                    let selIdx = topSup4IdxList[topSup4Len - 1];
+                    for (let j = 0; j < topSup4Len; j++) {
+                        r -= weights[topSup4IdxList[j]];
+                        if (r <= 0) { selIdx = topSup4IdxList[j]; break; }
                     }
-                    const pk = supRem[selPos];
-                    pkBuf[pCount++] = pk;
-                    sW -= weights[pk];
-                    supRem[selPos] = supRem[--remSLen];
+                    pkBuf[pCount++] = selIdx;
+                } else {
+                    for (let step = 0; step < needS; step++) {
+                        if (sW <= 0) break;
+                        let r = rng() * sW;
+                        let selPos = remSLen - 1;
+                        for (let j = 0; j < remSLen; j++) {
+                            r -= weights[supRem[j]];
+                            if (r <= 0) { selPos = j; break; }
+                        }
+                        const pk = supRem[selPos];
+                        pkBuf[pCount++] = pk;
+                        sW -= weights[pk];
+                        supRem[selPos] = supRem[--remSLen];
+                    }
                 }
             } else {
                 wc.set(weights);
@@ -701,6 +732,7 @@ function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = 
         let worstUniq = 99;
         for (let pos = startSwapPos; pos < 30; pos++) {
             if (slotLocked[pos]) continue;
+            if (hasPinnedSlot && slotPlan[pos] === 5 && topSup4Len > 0) continue;
             const g = gamesIdx[pos];
             let uniq = 0;
             for (let a = 0; a < 4; a++) {
@@ -719,7 +751,7 @@ function _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinnedTopCombos = 
         }
         if (worstPos < 0) break;
 
-        const needC = hasPinnedSlot ? _PLAN_A_CORE_SLOTS_3B[worstPos] : -1;
+        const needC = hasPinnedSlot ? slotPlan[worstPos] : -1;
         const needS = hasPinnedSlot ? (6 - needC) : -1;
 
         const oldArr = gamesIdx[worstPos];
@@ -1008,13 +1040,15 @@ function _composePortfolio3BFromScores(roundForSeed, effectiveUserId, dynScore, 
             pinned7Combos.push(combo6);
         }
     }
-    const rawGames = _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinned7Combos, isPastHistoricalWinFn, top7Anchors);
+    const slotPlan = (roundForSeed >= 1254) ? _PLAN_A_CORE_SLOTS_3B_ALT3 : _PLAN_A_CORE_SLOTS_3B;
+    const topSup4Nums = rankedPool16.slice(7, 11);
+    const rawGames = _buildCoveringWheel30_3B(pool16, rng, crowdAvoidMap, pinned7Combos, isPastHistoricalWinFn, top7Anchors, topSup4Nums, slotPlan);
 
     const alphabet = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
     const poolStr = pool16.join(',');
     const makeCombo = (nums, packIdx, idxInPack) => {
         const slotIdx = (packIdx - 1) * 10 + idxInPack;
-        const slotCoreCnt = _PLAN_A_CORE_SLOTS_3B[slotIdx];
+        const slotCoreCnt = slotPlan[slotIdx];
         const isAnchorSlot = (packIdx === 1 && slotCoreCnt === 6);
         const isSup6Slot = (slotCoreCnt === 0);
         const isHighCoreSlot = (slotCoreCnt >= 4 && !isAnchorSlot);
@@ -3106,7 +3140,7 @@ export async function saveUserWeeklyRecommendationSnapshot(userId, round, explic
     // 2. Determine snapshot data to save (explicit > memory > localStorage > fresh generation)
     let snapshotData = null;
     if (explicitSnapshot && explicitSnapshot.v4Combos && explicitSnapshot.v3Combos && explicitSnapshot.extraPacks) {
-        snapshotData = { ...explicitSnapshot, is3StageOptimized: true, algoRevision: (roundNum >= 1251 ? ALGO_REVISION_3B : 'v2026.10_3stage') };
+        snapshotData = { ...explicitSnapshot, is3StageOptimized: true, algoRevision: (roundNum >= 1254 ? ALGO_REVISION_3B_ALT3 : (roundNum >= 1251 ? ALGO_REVISION_3B : 'v2026.10_3stage')) };
     } else if (state.userRecommendationSnapshots && state.userRecommendationSnapshots[docKey] && state.userRecommendationSnapshots[docKey].v4Combos && !isRound1251UpgradePending(state.userRecommendationSnapshots[docKey], roundNum, cleanUser)) {
         snapshotData = state.userRecommendationSnapshots[docKey];
     } else {
@@ -3232,7 +3266,7 @@ export async function saveUserWeeklyRecommendationSnapshot(userId, round, explic
             createdAt: new Date().toISOString(),
             isLocked: true,
             is3StageOptimized: true,
-            algoRevision: (roundNum >= 1251 ? ALGO_REVISION_3B : 'v2026.10_3stage'),
+            algoRevision: (roundNum >= 1254 ? ALGO_REVISION_3B_ALT3 : (roundNum >= 1251 ? ALGO_REVISION_3B : 'v2026.10_3stage')),
             hashFingerprint: `hash_${Math.abs(hash).toString(16)}`,
             totalGames: 30,
             v4Combos,

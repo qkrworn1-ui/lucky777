@@ -1,17 +1,9 @@
 {
-  "version": "v2026.12.08.1150",
-  "buildDate": "2026-12-08",
-  "description": "perf: add tab render-dirty cache, Hedge8 memoization, content-visibility, and defer CDN scripts",
-  "buildTimestamp": "2026-12-08T11:50:51.783557",
+  "version": "v2026.12.09.1031",
+  "buildDate": "2026-12-09",
+  "description": "feat: adopt Alternative 3 (3 Core5+TopSup4 slots) for 1254+ and auto-refresh 1254 snapshots",
+  "buildTimestamp": "2026-12-09T10:31:02.404812",
   "buildHistory": [
-    {
-      "version": "v2026.12.01.1413",
-      "buildDate": "2026-12-01",
-      "buildTime": "14:13",
-      "buildDateTime": "2026-12-01 14:13",
-      "buildTimestamp": "2026-12-01T14:13:16.832662",
-      "description": "feat: real-time simulation total prize and ROI live display"
-    },
     {
       "version": "v2026.12.01.1422",
       "buildDate": "2026-12-01",
@@ -123,8 +115,16 @@
       "buildDateTime": "2026-12-08 11:50",
       "buildTimestamp": "2026-12-08T11:50:51.783557",
       "description": "perf: add tab render-dirty cache, Hedge8 memoization, content-visibility, and defer CDN scripts"
+    },
+    {
+      "version": "v2026.12.09.1031",
+      "buildDate": "2026-12-09",
+      "buildTime": "10:31",
+      "buildDateTime": "2026-12-09 10:31",
+      "buildTimestamp": "2026-12-09T10:31:02.404812",
+      "description": "feat: adopt Alternative 3 (3 Core5+TopSup4 slots) for 1254+ and auto-refresh 1254 snapshots"
     }
   ],
-  "buildTime": "11:50",
-  "buildDateTime": "2026-12-08 11:50"
+  "buildTime": "10:31",
+  "buildDateTime": "2026-12-09 10:31"
 }
